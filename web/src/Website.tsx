@@ -650,7 +650,7 @@ export function Website() {
                 href={DEMO}
                 onClick={() => track("demo_open", { where: "hero" })}
               >
-                {t("Try the demo")}
+                {t("Play in your browser, no account")}
               </a>
             </div>
             <DownloadNote installer={installer} platform={platform} />

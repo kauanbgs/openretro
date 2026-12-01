@@ -7,7 +7,6 @@ import {
   ExternalLink,
   Gamepad2,
   Heart,
-  LogIn,
   Play,
   Scale,
   Trash2,
@@ -27,15 +26,12 @@ import { webCredits } from "./library";
 
 export function WebGamePage({
   entry,
-  signedIn,
   onPlay,
   onRemoved,
   refresh,
   notify,
 }: {
   entry: LibraryGame;
-  /** Playing needs an account; without one, Play opens the sign-in. */
-  signedIn: boolean;
   onPlay: () => void;
   onRemoved: () => void;
   refresh: () => Promise<void>;
@@ -99,23 +95,17 @@ export function WebGamePage({
               : t("Você ainda não jogou")}
           </p>
           <p>
-            {!signedIn
-              ? t("Entre na sua conta para jogar no navegador")
-              : item.playtime
-                ? t("{hours}h {minutes}min de jogo", {
-                    hours: Math.floor(item.playtime / 3600),
-                    minutes: Math.floor((item.playtime % 3600) / 60),
-                  })
-                : t("Roda direto no navegador")}
+            {item.playtime
+              ? t("{hours}h {minutes}min de jogo", {
+                  hours: Math.floor(item.playtime / 3600),
+                  minutes: Math.floor((item.playtime % 3600) / 60),
+                })
+              : t("Roda direto no navegador, sem instalar e sem conta")}
           </p>
         </div>
         <div className="hero-panel-actions">
           <button className="button primary play-button" onClick={onPlay}>
-            {signedIn ? (
-              <Play size={16} fill="currentColor" />
-            ) : (
-              <LogIn size={16} />
-            )}
+            <Play size={16} fill="currentColor" />
             {t("Jogar")}
           </button>
           {credits?.local && (
@@ -145,14 +135,14 @@ export function WebGamePage({
       <div className="detail-body">
         <div className="detail-layout">
           <div className="detail-main">
-            <div className="game-release">
-              <span>
-                {game.year
-                  ? t("Lançado em {year}", { year: game.year })
-                  : t("Lançamento não informado")}
-              </span>
-              {game.developer && <span>{game.developer}</span>}
-            </div>
+            {(game.year > 0 || game.developer) && (
+              <div className="game-release">
+                {game.year > 0 && (
+                  <span>{t("Lançado em {year}", { year: game.year })}</span>
+                )}
+                {game.developer && <span>{game.developer}</span>}
+              </div>
+            )}
             {gallery.length > 0 && (
               <GameMedia
                 game={game}
@@ -207,10 +197,12 @@ export function WebGamePage({
                     <Clock3 size={16} /> {t("Tempo de jogo")}
                   </dt>
                   <dd>
-                    {t("{hours}h {minutes}min de jogo", {
-                      hours: Math.floor(item.playtime / 3600),
-                      minutes: Math.floor((item.playtime % 3600) / 60),
-                    })}
+                    {item.playtime
+                      ? t("{hours}h {minutes}min de jogo", {
+                          hours: Math.floor(item.playtime / 3600),
+                          minutes: Math.floor((item.playtime % 3600) / 60),
+                        })
+                      : t("Ainda não jogou")}
                   </dd>
                 </div>
               </dl>

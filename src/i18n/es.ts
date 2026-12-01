@@ -2868,34 +2868,25 @@ export const es: Record<string, string> = {
     "El nombre de archivo del juego no es válido.",
   "No PlayStation: Círculo = {a}, Cruz = {b}, Triângulo = {x} e Quadrado = {y}.":
     "En PlayStation: Círculo = {a}, Cruz = {b}, Triángulo = {x} y Cuadrado = {y}.",
-  "* numérico":
-    "* del teclado numérico",
-  ", numérico":
-    ". del teclado numérico",
-  "/ numérico":
-    "/ del teclado numérico",
-  "Aperte uma tecla…":
-    "Pulsa una tecla…",
+  "* numérico": "* del teclado numérico",
+  ", numérico": ". del teclado numérico",
+  "/ numérico": "/ del teclado numérico",
+  "Aperte uma tecla…": "Pulsa una tecla…",
   "As teclas F ficam com os atalhos do jogo, como salvar estado.":
     "Las teclas F quedan para los atajos del juego, como guardar el estado.",
   "As teclas do jogador 1 nos jogos do runtime integrado, do NES ao PS2. Clique em um botão e aperte a tecla nova; Esc cancela. Vale a partir do próximo jogo aberto. PS3 e Switch usam os controles do próprio emulador.":
     "Las teclas del jugador 1 en los juegos del runtime integrado, de NES a PS2. Haz clic en un botón y pulsa la tecla nueva; Esc cancela. Vale desde el próximo juego que abras. PS3 y Switch usan los controles de su propio emulador.",
   "As teclas voltaram ao padrão.":
     "Las teclas han vuelto a los valores predeterminados.",
-  "Atalhos fixos":
-    "Atajos fijos",
-  "Botões":
-    "Botones",
-  "Ctrl direito":
-    "Ctrl derecho",
-  "Ctrl esquerdo":
-    "Ctrl izquierdo",
+  "Atalhos fixos": "Atajos fijos",
+  Botões: "Botones",
+  "Ctrl direito": "Ctrl derecho",
+  "Ctrl esquerdo": "Ctrl izquierdo",
   "Durante a Party, T também abre o chat.":
     "Durante una Party, T también abre el chat.",
   "Durante a Party, M também liga e desliga o microfone.":
     "Durante una Party, M también activa y desactiva el micrófono.",
-  "Enter numérico":
-    "Intro del teclado numérico",
+  "Enter numérico": "Intro del teclado numérico",
   "Escolha as teclas que jogam no lugar do controle.":
     "Elige las teclas con las que jugar en lugar del mando.",
   "Essa tecla é um atalho do runtime e não pode ir para o jogo.":
@@ -2904,54 +2895,39 @@ export const es: Record<string, string> = {
     "F1 abre el menú de OpenRetro durante el juego.",
   "F1 abre o menu do jogo, F2 e F4 salvam e carregam o estado, F6 e F7 trocam o slot e F8 tira uma captura. Essas teclas não podem ir para o jogo.":
     "F1 abre el menú del juego, F2 y F4 guardan y cargan el estado, F6 y F7 cambian la ranura y F8 hace una captura. Estas teclas no pueden ir al juego.",
-  "Gatilhos":
-    "Gatillos",
-  "Num":
-    "Num",
+  Gatilhos: "Gatillos",
+  Num: "Num",
   "O Windows usa essa tecla e o jogo não a recebe.":
     "Windows usa esta tecla y el juego no la recibe.",
   "O runtime não reconhece essa tecla. Escolha outra.":
     "El runtime no reconoce esta tecla. Elige otra.",
-  "Restaurar teclas padrão":
-    "Restaurar teclas predeterminadas",
-  "Shift esquerdo":
-    "Shift izquierdo",
-  "Teclado":
-    "Teclado",
+  "Restaurar teclas padrão": "Restaurar teclas predeterminadas",
+  "Shift esquerdo": "Shift izquierdo",
+  Teclado: "Teclado",
   "{action}: {key}. Clique para trocar.":
     "{action}: {key}. Haz clic para cambiar.",
   "{other} ficou com {key}, que era de {action}.":
     "{other} se quedó con {key}, que era de {action}.",
-  "Servidor":
-    "Servidor",
+  Servidor: "Servidor",
   "Compartilhe sua biblioteca com outros PCs, na rede local ou pelo Tailscale.":
     "Comparte tu biblioteca con otros PC, en la red local o con Tailscale.",
-  "Biblioteca compartilhada":
-    "Biblioteca compartida",
-  "Compartilhar minha biblioteca":
-    "Compartir mi biblioteca",
+  "Biblioteca compartilhada": "Biblioteca compartida",
+  "Compartilhar minha biblioteca": "Compartir mi biblioteca",
   "Deixa outro OpenRetro listar e baixar os jogos deste PC. Só quem tem o link de pareamento consegue acessar.":
     "Permite que otro OpenRetro vea y descargue los juegos de este PC. Solo entra quien tiene el enlace de emparejamiento.",
-  "Endereço":
-    "Dirección",
-  "rede local":
-    "red local",
+  Endereço: "Dirección",
+  "rede local": "red local",
   "Tailscale não encontrado. Para acessar de fora de casa, instale o Tailscale neste PC e no outro e entre com a mesma conta.":
     "No se encontró Tailscale. Para conectarte desde fuera de casa, instala Tailscale en este PC y en el otro e inicia sesión con la misma cuenta.",
-  "Parear outro PC":
-    "Emparejar otro PC",
+  "Parear outro PC": "Emparejar otro PC",
   "No outro OpenRetro, adicione este servidor com o link abaixo. Trate o link como uma senha.":
     "En el otro OpenRetro, añade este servidor con el enlace de abajo. Trata el enlace como una contraseña.",
-  "QR code do link de pareamento":
-    "Código QR del enlace de emparejamiento",
-  "Link de pareamento":
-    "Enlace de emparejamiento",
-  "Jogos compartilhados":
-    "Juegos compartidos",
+  "QR code do link de pareamento": "Código QR del enlace de emparejamiento",
+  "Link de pareamento": "Enlace de emparejamiento",
+  "Jogos compartilhados": "Juegos compartidos",
   "Jogos instalados que são um único arquivo. Pastas ficam de fora por enquanto.":
     "Juegos instalados que son un solo archivo. Las carpetas quedan fuera por ahora.",
-  "Novo link de pareamento":
-    "Nuevo enlace de emparejamiento",
+  "Novo link de pareamento": "Nuevo enlace de emparejamiento",
   "Isso desconecta todos os PCs já pareados, que precisarão do novo link. Confirmar?":
     "Esto desconecta todos los PC emparejados, que necesitarán el nuevo enlace. ¿Confirmar?",
   "Use se o link vazou ou se quiser desconectar os PCs pareados.":
@@ -2964,16 +2940,12 @@ export const es: Record<string, string> = {
     "Usa la dirección de Tailscale del otro PC, que empieza por 100. Instala Tailscale en los dos PC.",
   "Biblioteca conectada. Os jogos aparecem como downloads.":
     "Biblioteca conectada. Sus juegos aparecen como descargas.",
-  "Conectar a outro PC":
-    "Conectar con otro PC",
+  "Conectar a outro PC": "Conectar con otro PC",
   "Cole o link de pareamento mostrado no outro OpenRetro. Os jogos dele passam a aparecer como downloads, e o app baixa, extrai e adiciona à sua biblioteca.":
     "Pega el enlace de emparejamiento que muestra el otro OpenRetro. Sus juegos aparecen como descargas, y la app los descarga, extrae y añade a tu biblioteca.",
-  "Conectar":
-    "Conectar",
-  "Biblioteca de outro PC":
-    "Biblioteca de otro PC",
-  "Acesso de fora de casa":
-    "Acceso desde fuera de casa",
+  Conectar: "Conectar",
+  "Biblioteca de outro PC": "Biblioteca de otro PC",
+  "Acesso de fora de casa": "Acceso desde fuera de casa",
   "Ativo. Seus outros PCs acessam este de qualquer lugar.":
     "Activo. Tus otros PC acceden a este desde cualquier lugar.",
   "Baixando o acesso remoto… {percent}%":
@@ -2986,44 +2958,98 @@ export const es: Record<string, string> = {
     "El acceso remoto ya está instalado, pero falta iniciar sesión.",
   "Para jogar de outro lugar, o OpenRetro instala o Tailscale, um programa gratuito que cria uma conexão privada e segura entre os seus PCs.":
     "Para jugar desde otro lugar, OpenRetro instala Tailscale, un programa gratuito que crea una conexión privada y segura entre tus PC.",
-  "Ativar acesso remoto":
-    "Activar acceso remoto",
+  "Ativar acesso remoto": "Activar acceso remoto",
   "Antes de conectar, o OpenRetro configura o acesso remoto neste PC. Quando terminar, toque em Conectar de novo.":
     "Antes de conectar, OpenRetro configura el acceso remoto en este PC. Cuando termine, pulsa Conectar de nuevo.",
-  "Também pela rede local":
-    "También en la red local",
+  "Também pela rede local": "También en la red local",
   "Deixa PCs da sua casa conectarem sem instalar nada. A rede local não é criptografada: ligue só em uma rede em que você confia.":
     "Permite que los PC de tu casa se conecten sin instalar nada. La red local no está cifrada: actívalo solo en una red de confianza.",
-  "Link para a rede local":
-    "Enlace para la red local",
+  "Link para a rede local": "Enlace para la red local",
   "Para PCs na mesma casa. Fora dela, use o link de acesso remoto.":
     "Para PC en la misma casa. Fuera de ella, usa el enlace de acceso remoto.",
   "Use o endereço do outro PC: o do acesso remoto, que começa com 100., ou o da rede local, como 192.168.":
     "Usa la dirección del otro PC: la de acceso remoto, que empieza por 100., o la de la red local, como 192.168.",
-  "Como usar, passo a passo":
-    "Cómo usarlo, paso a paso",
+  "Como usar, passo a passo": "Cómo usarlo, paso a paso",
   "Um PC guarda os jogos e o outro baixa e joga. O jogo não é transmitido: ele é baixado e roda no PC de quem joga.":
     "Un PC guarda los juegos y el otro los descarga y juega. El juego no se transmite: se descarga y se ejecuta en el PC de quien juega.",
-  "No PC que tem os jogos":
-    "En el PC que tiene los juegos",
+  "No PC que tem os jogos": "En el PC que tiene los juegos",
   "Ligue Compartilhar minha biblioteca. Na primeira vez, o OpenRetro prepara o acesso de fora de casa sozinho: aceite a janela do Windows e entre, ou crie uma conta grátis, na página que abrir no navegador.":
     "Activa Compartir mi biblioteca. La primera vez, OpenRetro prepara solo el acceso desde fuera de casa: acepta la ventana de Windows e inicia sesión, o crea una cuenta gratis, en la página que se abra en el navegador.",
   "Copie o link de pareamento. Ele funciona como uma senha: não o poste em lugares públicos.":
     "Copia el enlace de emparejamiento. Funciona como una contraseña: no lo publiques en lugares públicos.",
   "Deixe o OpenRetro aberto neste PC enquanto o outro baixa.":
     "Deja OpenRetro abierto en este PC mientras el otro descarga.",
-  "No PC onde você quer jogar":
-    "En el PC donde quieres jugar",
+  "No PC onde você quer jogar": "En el PC donde quieres jugar",
   "Instale o OpenRetro, abra Configurações, Servidor, e cole o link em Conectar a outro PC.":
     "Instala OpenRetro, abre Ajustes, Servidor, y pega el enlace en Conectar con otro PC.",
   "Na primeira vez, entre com a mesma conta do outro PC e toque em Conectar de novo.":
     "La primera vez, inicia sesión con la misma cuenta del otro PC y pulsa Conectar de nuevo.",
   "Abra o jogo no Catálogo, clique em baixar e escolha a fonte OpenRetro com o nome do PC. O progresso aparece em Downloads e o jogo entra na sua biblioteca.":
     "Abre el juego en el Catálogo, pulsa descargar y elige la fuente OpenRetro con el nombre del PC. El progreso aparece en Descargas y el juego entra en tu biblioteca.",
-  "Só em casa, sem instalar nada":
-    "Solo en casa, sin instalar nada",
+  "Só em casa, sem instalar nada": "Solo en casa, sin instalar nada",
   "Ligue Também pela rede local no PC dos jogos e use o link da rede local. Jogos novos aparecem em Fontes, no botão Sincronizar.":
     "Activa También en la red local en el PC de los juegos y usa el enlace de la red local. Los juegos nuevos aparecen en Fuentes, con el botón Sincronizar.",
   "Jogos que são pastas, como os de PS3, não são compartilhados por enquanto.":
     "Los juegos que son carpetas, como los de PS3, no se comparten por ahora.",
+  // The web build (src/features/web-play).
+  "Ver como jogar": "Cómo jugar",
+  "Do seu computador": "De tu ordenador",
+  "Roda direto no navegador, sem instalar e sem conta":
+    "Funciona en el navegador, sin instalar nada y sin cuenta",
+  "Jogo aberto do seu computador. O arquivo fica só neste navegador.":
+    "Juego abierto desde tu ordenador. El archivo se queda solo en este navegador.",
+  "Jogo homebrew de {platform}, feito por fãs e distribuído com licença aberta.":
+    "Juego homebrew de {platform}, hecho por fans y distribuido con licencia abierta.",
+  "Ver o projeto original": "Ver el proyecto original",
+  Console: "Consola",
+  "Ainda não jogou": "Aún no jugado",
+  "Jogue agora, direto no navegador.": "Juega ahora, en el navegador.",
+  "Jogos que rodam direto no navegador, sem instalar nada.":
+    "Juegos que funcionan en el navegador, sin instalar nada.",
+  "Ver todos os {count} jogos": "Ver los {count} juegos",
+  "Seus clássicos, direto no navegador": "Tus clásicos, en el navegador",
+  "Esta é a versão web do OpenRetro, com a mesma cara do aplicativo. Não precisa instalar nada nem criar conta: escolha um jogo e aperte Jogar.":
+    "Esta es la versión web de OpenRetro, con el mismo aspecto que la aplicación. No hace falta instalar nada ni crear una cuenta: elige un juego y pulsa Jugar.",
+  "{count} jogos para começar": "{count} juegos para empezar",
+  "Jogos de {consoles} feitos por fãs, que os próprios autores liberaram para todo mundo jogar. Na Biblioteca você filtra por console e guarda os favoritos.":
+    "Juegos de {consoles} hechos por fans, que sus autores liberaron para que todos jueguen. En la Biblioteca filtras por consola y guardas tus favoritos.",
+  "Teclado ou controle": "Teclado o mando",
+  "As teclas estão nos botões ao lado. Um controle USB ou Bluetooth funciona assim que você aperta um botão. Para trocar as teclas, abra o menu do jogo e escolha Configurações do controle.":
+    "Las teclas están en los botones. Un mando USB o Bluetooth funciona en cuanto pulsas un botón. Para cambiar las teclas, abre el menú del juego y elige Configuración del mando.",
+  "Tudo pronto para jogar": "Todo listo para jugar",
+  "Melhor com amigos": "Mejor con amigos",
+  "Você já está na sua conta. Seus amigos veem quando você joga, aqui ou no aplicativo, e podem mandar mensagem.":
+    "Ya has iniciado sesión. Tus amigos ven cuando juegas, aquí o en la aplicación, y pueden enviarte mensajes.",
+  "Para jogar não precisa de conta. Se quiser, crie uma, a mesma do aplicativo e sem senha: você recebe um código no e-mail. Com ela você vê o que seus amigos estão jogando e conversa com eles.":
+    "Para jugar no necesitas cuenta. Si quieres, crea una, la misma de la aplicación y sin contraseña: recibes un código por correo. Con ella ves a qué juegan tus amigos y chateas con ellos.",
+  "Passo {step} de {total}": "Paso {step} de {total}",
+  Pular: "Saltar",
+  "Setas: direcional. Z: botão A. X: botão B. Enter: Start. V: Select. Q e E: L e R.":
+    "Flechas: cruceta. Z: botón A. X: botón B. Enter: Start. V: Select. Q y E: L y R.",
+  "Bora jogar uma partida?": "¿Echamos una partida?",
+  "Esse jogo não está mais disponível.": "Este juego ya no está disponible.",
+  "Não foi possível carregar o emulador. Confira sua conexão.":
+    "No se pudo cargar el emulador. Revisa tu conexión.",
+  "Sair do jogo": "Salir del juego",
+  mover: "mover",
+  vitrine: "escaparate",
+  "Jogos em destaque": "Juegos destacados",
+  "Feito por fãs e liberado pelos autores para todo mundo jogar.":
+    "Hecho por fans y liberado por sus autores para que todos jueguen.",
+  "Jogar agora": "Jugar ahora",
+  "Grátis, no navegador. Sem instalar e sem criar conta.":
+    "Gratis, en el navegador. Sin instalar nada y sin cuenta.",
+  "Não foi possível carregar a lista de jogos.":
+    "No se pudo cargar la lista de juegos.",
+  "{name} não é de um console que roda no navegador.":
+    "{name} no es de una consola que funcione en el navegador.",
+  "Jogo adicionado. Ele fica só neste navegador.":
+    "Juego añadido. Se queda solo en este navegador.",
+  "{count} jogos adicionados. Eles ficam só neste navegador.":
+    "{count} juegos añadidos. Se quedan solo en este navegador.",
+  "Abrir uma ROM do seu computador": "Abrir una ROM de tu ordenador",
+  "{count} jogos que rodam no navegador":
+    "{count} juegos que funcionan en el navegador",
+  "Baixe o OpenRetro para Windows": "Descarga OpenRetro para Windows",
+  "OpenRetro: jogue no navegador": "OpenRetro: juega en el navegador",
 };

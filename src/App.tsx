@@ -73,7 +73,7 @@ import { AppBackdrop } from "./components/AppBackdrop";
 import { t } from "./i18n";
 import { version as appVersion } from "../package.json";
 import { failed, readNotice } from "./utils/notice";
-import { isWebPlay, webOnboardingSeen } from "./services/webPlay";
+import { isWebPlay } from "./services/webPlay";
 const WebOnboarding = lazy(() =>
   import("./features/web-play/WebOnboarding").then((module) => ({
     default: module.WebOnboarding,
@@ -185,10 +185,9 @@ export function App() {
   const [playing, setPlaying] = useState<LibraryGame>();
   /** The web build's game, running in the browser over the app. */
   const [webGame, setWebGame] = useState<LibraryGame>();
-  /** The web build's welcome: on the first visit, and from "Como jogar". */
-  const [onboarding, setOnboarding] = useState(
-    () => isWebPlay && !webOnboardingSeen(),
-  );
+  /** The web build's tour, from "Como jogar". The first visit opens on the
+   * games themselves, not on a dialog. */
+  const [onboarding, setOnboarding] = useState(false);
   const downloads = useQuery({
     queryKey: ["download-jobs"],
     queryFn: bridge.downloadJobs,
@@ -832,14 +831,8 @@ export function App() {
               <WebGamePage
                 key={selected.id}
                 entry={activeEntry}
-                signedIn={Boolean(account)}
-                onPlay={() => {
-                  // Browsing is open; playing in the browser needs an account.
-                  if (account) return setWebGame(activeEntry);
-                  setSocialView("friends");
-                  setSocialOpen(true);
-                  notify(t("Entre na sua conta para jogar no navegador."));
-                }}
+                // Playing needs no account; it only adds friends and chat.
+                onPlay={() => setWebGame(activeEntry)}
                 onRemoved={() => {
                   setSelected(undefined);
                   void refresh();
@@ -855,6 +848,7 @@ export function App() {
               library={library}
               isPending={isPending}
               onSelect={setSelected}
+              onPlay={setWebGame}
               onLibrary={() => navigate("Library")}
             />
           ) : selected ? (
@@ -943,7 +937,7 @@ export function App() {
           </button>
           <span className="web-play-footer-links">
             <button onClick={() => setOnboarding(true)}>
-              {t("Como jogar")}
+              {t("Ver como jogar")}
             </button>
             <a href="https://openretro.com.br" target="_blank" rel="noreferrer">
               {t("Baixe o OpenRetro para Windows")}
