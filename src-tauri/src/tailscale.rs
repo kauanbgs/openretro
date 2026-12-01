@@ -172,6 +172,12 @@ async fn setup(app: &tauri::AppHandle) -> Result<()> {
 }
 
 async fn install(app: &tauri::AppHandle) -> Result<()> {
+    // Linux packages need root and come from the distribution's repositories;
+    // Tailscale's page shows the one command for each distribution.
+    if cfg!(target_os = "linux") {
+        open_link("https://tailscale.com/download/linux");
+        return Err("Instale o Tailscale pela página que abrimos (um comando no terminal) e tente de novo.".into());
+    }
     if !cfg!(all(windows, target_arch = "x86_64")) {
         return Err("A instalação automática só funciona no Windows de 64 bits.".into());
     }
@@ -333,7 +339,7 @@ fn login() -> Result<()> {
     let mut child = executables()
         .into_iter()
         .find_map(|exe| {
-            hidden(Command::new(exe).arg("up"))
+            hidden(&mut up_command(&exe))
                 .stdin(Stdio::null())
                 .stdout(Stdio::piped())
                 .stderr(Stdio::piped())
@@ -376,10 +382,36 @@ fn login() -> Result<()> {
     Ok(())
 }
 
+/// `tailscale up`. Linux's tailscaled only takes it from root or its operator,
+/// so the first sign-in asks for the administrator password (polkit) once
+/// and makes this user the operator.
+fn up_command(exe: &Path) -> Command {
+    #[cfg(target_os = "linux")]
+    {
+        let operator = std::env::var("USER").unwrap_or_default();
+        let is_operator = run(&["debug", "prefs"])
+            .filter(|output| output.status.success())
+            .is_some_and(|output| {
+                String::from_utf8_lossy(&output.stdout)
+                    .contains(&format!("\"OperatorUser\": \"{operator}\""))
+            });
+        if !operator.is_empty() && !is_operator {
+            let mut command = Command::new("pkexec");
+            command.arg(exe).args(["up", &format!("--operator={operator}")]);
+            return command;
+        }
+    }
+    let mut command = Command::new(exe);
+    command.arg("up");
+    command
+}
+
 fn open_link(link: &str) {
     #[cfg(windows)]
     let _ = Command::new("explorer.exe").arg(link).spawn();
-    #[cfg(not(windows))]
+    #[cfg(target_os = "linux")]
+    let _ = Command::new("xdg-open").arg(link).spawn();
+    #[cfg(not(any(windows, target_os = "linux")))]
     let _ = link;
 }
 
