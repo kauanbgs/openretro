@@ -470,7 +470,7 @@ pub fn ensure_runtime(app: &tauri::AppHandle) -> Result<()> {
 }
 /// PS3 games always have an emulator: RPCS3 installs itself on the first
 /// launch, so it is registered before its files exist.
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 pub fn register_rpcs3(db: &Database, data: &std::path::Path) -> Result<()> {
     let emulator = Emulator {
         id: crate::launcher::rpcs3::EMULATOR_ID.into(),

@@ -54,7 +54,7 @@ pub fn run() {
                 .map_err(std::io::Error::other)?;
             profiles::retire_players(&dir);
             commands::sync_runtime_platforms(&db).map_err(std::io::Error::other)?;
-            #[cfg(windows)]
+            #[cfg(any(windows, target_os = "linux"))]
             commands::register_rpcs3(&db, &dir).map_err(std::io::Error::other)?;
             commands::apply_saved_party_resolution(&db);
             commands::heal_switch_emulators(&db);

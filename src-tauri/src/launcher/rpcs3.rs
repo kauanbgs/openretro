@@ -18,8 +18,16 @@ use tauri::{Emitter, Manager};
 pub const EMULATOR_ID: &str = "openretro-rpcs3";
 /// A tested build. Moving to a newer one is a reviewed change, like the runtime.
 const BUILD: &str = "0.0.43-20375-0dec46b1";
+#[cfg(windows)]
 const BUILD_URL: &str = "https://github.com/RPCS3/rpcs3-binaries-win/releases/download/build-0dec46b12e856756ba04271207a99a1de2208720/rpcs3-v0.0.43-20375-0dec46b1_win64_msvc.7z";
+#[cfg(windows)]
 const BUILD_SHA256: &str = "9cb45e282a968e17e490d92b649e556cab7ae89a9feb648ab7e134aac173f5eb";
+/// The same build as an AppImage. OpenRetro extracts it once, so playing
+/// needs no FUSE.
+#[cfg(not(windows))]
+const BUILD_URL: &str = "https://github.com/RPCS3/rpcs3-binaries-linux/releases/download/build-0dec46b12e856756ba04271207a99a1de2208720/rpcs3-v0.0.43-20375-0dec46b1_linux64.AppImage";
+#[cfg(not(windows))]
+const BUILD_SHA256: &str = "43ad28f4b63d0b4a2521b8b6afe6ab12dc9ccbb72ffd89af074bf610d89223ee";
 /// Sony's list names the current system software on its own update server.
 const FIRMWARE_LIST: &str =
     "http://fus01.ps3.update.playstation.net/update/ps3/list/us/ps3-updatelist.txt";
@@ -41,8 +49,40 @@ pub fn directory(app: &tauri::AppHandle) -> Result<PathBuf> {
     Ok(app.path().app_data_dir().map_err(error)?.join("rpcs3"))
 }
 
+#[cfg(windows)]
 pub fn executable(directory: &Path) -> PathBuf {
     directory.join("rpcs3.exe")
+}
+/// The extracted AppImage's entry point.
+#[cfg(not(windows))]
+pub fn executable(directory: &Path) -> PathBuf {
+    directory.join("app").join("AppRun")
+}
+
+/// RPCS3 keeps its settings, system software and saves in its config folder.
+/// On Windows that is its own folder. On Linux it is `$XDG_CONFIG_HOME/rpcs3`,
+/// so pointing XDG_CONFIG_HOME at the folder holding `directory` gives the
+/// same layout, apart from any RPCS3 the player installed.
+pub fn environment(directory: &Path) -> Vec<(&'static str, std::ffi::OsString)> {
+    #[cfg(windows)]
+    {
+        let _ = directory;
+        Vec::new()
+    }
+    #[cfg(not(windows))]
+    {
+        directory
+            .parent()
+            .map(|home| vec![("XDG_CONFIG_HOME", home.as_os_str().to_owned())])
+            .unwrap_or_default()
+    }
+}
+
+/// RPCS3 started for `directory`, with its environment.
+fn command(directory: &Path) -> Command {
+    let mut command = Command::new(executable(directory));
+    command.envs(environment(directory)).current_dir(directory);
+    command
 }
 
 fn firmware_installed(directory: &Path) -> bool {
@@ -129,14 +169,14 @@ pub fn prepare(app: &tauri::AppHandle) -> Result<PathBuf> {
     if std::fs::read_to_string(&marker).ok().as_deref() != Some(BUILD)
         || !executable(&directory).is_file()
     {
-        let archive = directory.join("rpcs3.7z");
+        let archive = directory.join(if cfg!(windows) { "rpcs3.7z" } else { "rpcs3.AppImage" });
         let hash = download(app, BUILD_URL, &archive, 200 << 20, "o emulador")?;
         if hash != BUILD_SHA256 {
             let _ = std::fs::remove_file(&archive);
             return Err("O emulador de PS3 baixado veio corrompido. Tente de novo.".into());
         }
         report(app, "Preparando o PS3: instalando o emulador");
-        let extracted = sevenz_rust2::decompress_file(&archive, &directory);
+        let extracted = install_build(&archive, &directory);
         let _ = std::fs::remove_file(&archive);
         extracted.map_err(|e| format!("Não foi possível instalar o emulador de PS3: {e}"))?;
         std::fs::write(&marker, BUILD).map_err(error)?;
@@ -157,8 +197,61 @@ pub fn prepare(app: &tauri::AppHandle) -> Result<PathBuf> {
     Ok(executable(&directory))
 }
 
+#[cfg(windows)]
+fn install_build(archive: &Path, directory: &Path) -> std::result::Result<(), String> {
+    sevenz_rust2::decompress_file(archive, directory).map_err(|e| e.to_string())
+}
+/// Unpacks the verified AppImage into `app` with its own extractor.
+#[cfg(not(windows))]
+fn install_build(archive: &Path, directory: &Path) -> std::result::Result<(), String> {
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::set_permissions(archive, std::fs::Permissions::from_mode(0o755))
+        .map_err(|e| e.to_string())?;
+    // The classic runtime unpacks into squashfs-root; uruntime (DwarFS
+    // images) may use AppDir.
+    let outputs = ["squashfs-root", "AppDir"].map(|name| directory.join(name));
+    for output in &outputs {
+        let _ = std::fs::remove_dir_all(output);
+    }
+    let status = Command::new(archive)
+        .arg("--appimage-extract")
+        .current_dir(directory)
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .status()
+        .map_err(|e| e.to_string())?;
+    let staging = outputs.iter().find(|output| output.join("AppRun").is_file()).cloned();
+    let Some(staging) = staging.filter(|_| status.success()) else {
+        for output in &outputs {
+            let _ = std::fs::remove_dir_all(output);
+        }
+        return Err(format!("the AppImage did not unpack ({status})"));
+    };
+    let app = directory.join("app");
+    let _ = std::fs::remove_dir_all(&app);
+    std::fs::rename(&staging, &app).map_err(|e| e.to_string())
+}
+
+/// Linux has no lock to recover: RPCS3 only refuses to start twice. Refuse
+/// before downloads and installs when OpenRetro's RPCS3 still runs.
+#[cfg(not(windows))]
+fn recover_instance_lock(directory: &Path) -> Result<()> {
+    let app = directory.join("app");
+    let running = std::fs::read_dir("/proc")
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|entry| entry.file_name().to_string_lossy().bytes().all(|b| b.is_ascii_digit()))
+        .any(|entry| std::fs::read_link(entry.path().join("exe")).is_ok_and(|exe| exe.starts_with(&app)));
+    if running {
+        return Err("O RPCS3 ainda está em execução. Encerre a partida anterior antes de abrir outro jogo de PS3.".into());
+    }
+    Ok(())
+}
+
 /// Remove only an abandoned lock. An exclusive delete-on-close handle fails
 /// while RPCS3 holds the file, so a live instance is never unlocked/deleted.
+#[cfg(windows)]
 fn recover_instance_lock(directory: &Path) -> Result<()> {
     use std::os::windows::fs::OpenOptionsExt;
     let path = directory.join("RPCS3.buf");
@@ -386,10 +479,7 @@ pub fn install_updates(app: &tauri::AppHandle, game: &Path) -> Result<()> {
             &format!("Preparando o PS3: instalando a atualização {version} do jogo"),
         );
         let status = super::managed_process::ManagedChild::spawn(
-            Command::new(executable(&directory))
-                .args(["--headless", "--installpkg"])
-                .arg(&file)
-                .current_dir(&directory),
+            command(&directory).args(["--headless", "--installpkg"]).arg(&file),
         )
         .and_then(|mut child| child.wait());
         let _ = std::fs::remove_file(&file);
@@ -430,10 +520,7 @@ fn install_firmware(app: &tauri::AppHandle, directory: &Path) -> Result<()> {
         // RPCS3 verifies the package itself. It can exit with an error while
         // tearing down after a successful install, so the files decide.
         let status = super::managed_process::ManagedChild::spawn(
-            Command::new(executable(directory))
-                .args(["--headless", "--installfw"])
-                .arg(&package)
-                .current_dir(directory),
+            command(directory).args(["--headless", "--installfw"]).arg(&package),
         )
         .and_then(|mut child| child.wait());
         log::info!("PS3 system software install finished: {status:?}");
@@ -609,9 +696,10 @@ fn complete_iso(game: &Path) -> Result<()> {
 
 /// Xbox uses XInput. Other pads use the detected SDL name, avoiding guessed
 /// native HID indexes (and a native handler that may not open the same device).
+/// Linux RPCS3 has no XInput: every controller goes through SDL by name.
 fn handler(kind: i32) -> Option<(&'static str, &'static str)> {
     match kind {
-        1 | 2 => Some(("XInput", "XInput Pad #")),
+        1 | 2 if cfg!(windows) => Some(("XInput", "XInput Pad #")),
         _ => None,
     }
 }
@@ -742,6 +830,7 @@ fn set_ini(text: &str, section: &str, key: &str, value: &str) -> String {
 
 /// RPCS3 loads xinput1_3.dll from its own folder first. OpenRetro's copy is
 /// there only with remote players; other games use Windows' XInput untouched.
+#[cfg(windows)]
 fn install_party_pads(directory: &Path, remote: bool) -> Result<()> {
     let path = directory.join("xinput1_3.dll");
     if !remote {
@@ -771,6 +860,7 @@ pub fn launch_args(
         .and_then(crate::in_game::sdl::Sdl::load)
         .map(|sdl| sdl.controller_types())
         .unwrap_or_default();
+    #[cfg(windows)]
     crate::remote_play::xinput::set_pc_first(remote && !phones_take_first(&controllers, phones));
     let inputs = directory.join("config/input_configs/global");
     std::fs::create_dir_all(&inputs).map_err(error)?;
@@ -779,6 +869,7 @@ pub fn launch_args(
         input_config(&controllers, remote, phones),
     )
     .map_err(error)?;
+    #[cfg(windows)]
     install_party_pads(directory, remote)?;
     let config_path = directory.join("config/config.yml");
     let config = std::fs::read_to_string(&config_path).unwrap_or_default();
@@ -914,6 +1005,7 @@ mod tests {
         );
     }
 
+    #[cfg(windows)]
     #[test]
     fn controllers_map_to_rpcs3_handlers() {
         let config = input_config(
@@ -939,6 +1031,7 @@ mod tests {
         );
     }
 
+    #[cfg(windows)]
     #[test]
     fn a_party_keeps_the_first_controller_and_seats_guests_on_the_shim() {
         let guests = "Player 2 Input:\n  Handler: XInput\n  Device: \"XInput Pad #2\"\n  Config:\n    Cross: A\n\
@@ -986,6 +1079,7 @@ mod tests {
         assert!(embedded_config("").contains("Exit RPCS3 when process finishes: true"));
     }
 
+    #[cfg(windows)]
     #[test]
     fn instance_recovery_never_removes_a_live_lock() {
         use std::os::windows::fs::OpenOptionsExt;
