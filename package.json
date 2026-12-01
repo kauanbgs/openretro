@@ -23,7 +23,7 @@
     "prepare:runtime": "powershell -ExecutionPolicy Bypass -File scripts/vendor-retroarch-runtime.ps1",
     "prepare:runtime:official": "powershell -ExecutionPolicy Bypass -File scripts/vendor-retroarch-runtime.ps1 -AllowOfficialFallback",
     "bundle:windows": "npm run prepare:runtime && tauri build",
-    "bundle:linux": "npm run build:runtime:linux && node scripts/tauri.mjs build --bundles appimage,deb",
+    "bundle:linux": "npm run build:runtime:linux && node scripts/tauri.mjs build --bundles appimage,deb --config '{\"bundle\":{\"createUpdaterArtifacts\":false}}'",
     "format": "prettier --write src tests index.html vite.config.ts *.json .github/workflows/*.yml",
     "format:check": "prettier --check src tests index.html vite.config.ts *.json .github/workflows/*.yml"
   },
