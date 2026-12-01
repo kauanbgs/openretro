@@ -23,7 +23,7 @@ mod frames;
 mod process_audio;
 #[cfg(target_os = "linux")]
 #[path = "process_audio_linux.rs"]
-mod process_audio;
+pub(crate) mod process_audio;
 #[cfg(any(windows, target_os = "linux"))]
 pub(crate) mod shared_memory;
 #[cfg(windows)]

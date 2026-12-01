@@ -363,9 +363,14 @@ Party stream the runtime's frames and sound from `/dev/shm` (runtime patch
 0011); account and RetroAchievements sessions are kept in the Secret Service
 (GNOME Keyring, KWallet); "start with the system" writes an XDG autostart
 entry; Discord presence uses its Unix socket; between games and for RPCS3,
-phones see OpenRetro's window copied through X11. Still Windows-only: PS3
-sound on phones, Party seats for
-PS3/Switch emulators (virtual pads) and Tailscale invitations. On Linux,
+phones see OpenRetro's window copied through X11. With phones or a Party
+at launch, RPCS3 and Switch emulators play into a PulseAudio/PipeWire null
+sink that loops back to the speakers and is recorded for listeners
+(`pactl`/`parec`), and guests get uinput pads that look like wired Xbox 360
+controllers (needs access to /dev/uinput, e.g. the steam-devices udev
+rules). Tailscale is installed by the player from tailscale.com; the first
+sign-in asks for the administrator password once (pkexec) to make the user
+its operator. On Linux,
 Emuladores installs PCSX2 from its pinned official AppImage; the other
 external emulators are installed by the player (Flatpak or the distribution)
 and found by Detect installed, in PATH or among Flatpak exports.

@@ -418,6 +418,12 @@ pub async fn launch_game(
  // desktops), so the emulators it embeds must open X11 windows too.
  #[cfg(target_os = "linux")]
  if ps3 { command.envs(rpcs3::environment(&rpcs3::directory(&app)?)).current_dir(rpcs3::directory(&app)?); }
+ // RPCS3 and Switch emulators share no sound: with listeners possible, they play into an output of
+ // their own that OpenRetro records for them (and passes on to the speakers).
+ #[cfg(target_os = "linux")]
+ let _game_sink=if hosted && remote_players { crate::remote_play::process_audio::GameSink::create() } else { None };
+ #[cfg(target_os = "linux")]
+ if _game_sink.is_some() { command.env("PULSE_SINK",crate::remote_play::process_audio::SINK); }
  #[cfg(target_os = "linux")]
  if managed_retroarch || hosted { command.env_remove("WAYLAND_DISPLAY").env("SDL_VIDEODRIVER","x11").env("QT_QPA_PLATFORM","xcb"); }
  let child=managed_process::ManagedChild::spawn(&mut command);
