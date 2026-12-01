@@ -607,7 +607,34 @@ mod vault {
         }
     }
 }
-#[cfg(not(windows))]
+/// The desktop's Secret Service (GNOME Keyring, KWallet) keeps the session.
+#[cfg(target_os = "linux")]
+mod vault {
+    const SERVICE: &str = "OpenRetro/RetroAchievements/v1";
+    fn entry() -> Option<keyring::Entry> {
+        keyring::Entry::new(SERVICE, "OpenRetro").ok()
+    }
+    pub fn read() -> Option<String> {
+        entry()?.get_password().ok().filter(|saved| !saved.is_empty())
+    }
+    pub fn write(session: &str) -> crate::database::Result<()> {
+        entry()
+            .and_then(|entry| entry.set_password(session).ok())
+            .ok_or_else(|| {
+                "Não foi possível guardar a sessão do RetroAchievements no chaveiro do sistema."
+                    .to_string()
+            })
+    }
+    pub fn clear() {
+        if let Some(entry) = entry() {
+            match entry.delete_credential() {
+                Ok(()) | Err(keyring::Error::NoEntry) => {}
+                Err(_) => log::warn!("Could not remove the RetroAchievements session from the vault"),
+            }
+        }
+    }
+}
+#[cfg(not(any(windows, target_os = "linux")))]
 mod vault {
     pub fn read() -> Option<String> {
         None

@@ -1,0 +1,162 @@
+diff --git a/audio/audio_driver.c b/audio/audio_driver.c
+index ab737bd4bc..61c15bd81b 100644
+--- a/audio/audio_driver.c
++++ b/audio/audio_driver.c
+@@ -69,6 +69,45 @@
+ #include "../runloop.h"
+ #include "../verbosity.h"
+ 
++#if defined(__linux__)
++#include <fcntl.h>
++#include <sys/mman.h>
++#include <unistd.h>
++#include "openretro_game_audio.h"
++/* Linux: /dev/shm/OpenRetroAudio-<pid>, the same ring as on Windows. */
++static void openretro_publish_game_audio(const float *samples, size_t frames, unsigned rate)
++{
++   static struct openretro_audio_ring *ring = NULL;
++   static bool unavailable = false;
++   if (!frames || rate < 8000 || rate > 192000)
++      return;
++   if (!ring && !unavailable)
++   {
++      char name[64];
++      int fd;
++      snprintf(name, sizeof(name), "/OpenRetroAudio-%lu", (unsigned long)getpid());
++      fd = shm_open(name, O_RDWR | O_CREAT, 0600);
++      if (fd >= 0)
++      {
++         if (ftruncate(fd, (off_t)sizeof(*ring)) == 0)
++         {
++            void *view = mmap(NULL, sizeof(*ring), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
++            if (view != MAP_FAILED)
++               ring = (struct openretro_audio_ring*)view;
++         }
++         close(fd);
++      }
++      if (!ring) { unavailable = true; return; }
++      ring->capacity = OPENRETRO_AUDIO_FRAMES;
++      ring->channels = 2;
++      ring->magic = OPENRETRO_AUDIO_MAGIC;
++   }
++   __sync_add_and_fetch(&ring->sequence, 1);
++   openretro_audio_store(ring, samples, frames, rate);
++   __sync_add_and_fetch(&ring->sequence, 1);
++}
++#endif
++
+ #ifdef _WIN32
+ #include <windows.h>
+ #include "openretro_game_audio.h"
+@@ -632,7 +671,7 @@ static void audio_driver_flush(audio_driver_state_t *audio_st,
+    }
+ #endif
+ 
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__linux__)
+    openretro_publish_game_audio(audio_st->output_samples_buf,
+          src_data.output_frames, config_get_ptr()->uints.audio_output_sample_rate);
+ #endif
+diff --git a/gfx/drivers/gl2.c b/gfx/drivers/gl2.c
+index e3383dfa4d..ce90858cf0 100644
+--- a/gfx/drivers/gl2.c
++++ b/gfx/drivers/gl2.c
+@@ -3371,7 +3371,7 @@ static void gl2_pbo_async_readback(gl2_t *gl)
+    gl2_renderchain_unbind_pbo();
+ }
+ 
+-#if defined(_WIN32) && !defined(HAVE_OPENGLES)
++#if (defined(_WIN32) || defined(__linux__)) && !defined(HAVE_OPENGLES)
+ bool openretro_frame_wanted(void);
+ void openretro_publish_frame(const void *data, unsigned width,
+       unsigned height, size_t pitch, unsigned format);
+@@ -3715,7 +3715,7 @@ static bool gl2_frame(void *data, const void *frame,
+ #endif
+             gl2_pbo_async_readback(gl);
+ 
+-#if defined(_WIN32) && !defined(HAVE_OPENGLES)
++#if (defined(_WIN32) || defined(__linux__)) && !defined(HAVE_OPENGLES)
+    openretro_gpu_readback(gl);
+ #endif
+ 
+diff --git a/gfx/video_driver.c b/gfx/video_driver.c
+index 4235f0ca88..80954bbe00 100644
+--- a/gfx/video_driver.c
++++ b/gfx/video_driver.c
+@@ -18,6 +18,22 @@
+ #include <math.h>
+ #ifdef _WIN32
+ #include <windows.h>
++#elif defined(__linux__)
++#include <stdint.h>
++#include <fcntl.h>
++#include <sys/mman.h>
++#include <time.h>
++#include <unistd.h>
++typedef int32_t LONG;
++typedef uint32_t DWORD;
++#define InterlockedIncrement(value) __sync_add_and_fetch((value), 1)
++/* The same millisecond clock for every process, as GetTickCount() is. */
++static DWORD GetTickCount(void)
++{
++   struct timespec now;
++   clock_gettime(CLOCK_MONOTONIC, &now);
++   return (DWORD)((uint64_t)now.tv_sec * 1000u + (uint64_t)now.tv_nsec / 1000000u);
++}
+ #endif
+ 
+ #include <retro_inline.h>
+@@ -3735,7 +3750,7 @@ bool video_driver_init_internal(bool *video_is_threaded, bool verbosity_enabled)
+    return true;
+ }
+ 
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__linux__)
+ /* OpenRetro: publish frames in shared memory named after this process, so
+  * OpenRetro can stream them to a phone. The sequence number is odd while a
+  * frame is written. OpenRetro stamps `wanted` with GetTickCount() while a
+@@ -3761,6 +3776,7 @@ static struct openretro_frame_header *openretro_frames(void)
+    if (!shared && !unavailable)
+    {
+       char name[64];
++#ifdef _WIN32
+       HANDLE mapping;
+       snprintf(name, sizeof(name), "Local\\OpenRetroFrames-%lu",
+             (unsigned long)GetCurrentProcessId());
+@@ -3769,6 +3785,27 @@ static struct openretro_frame_header *openretro_frames(void)
+       if (mapping)
+          shared = (struct openretro_frame_header*)MapViewOfFile(mapping,
+                FILE_MAP_ALL_ACCESS, 0, 0, 0);
++#else
++      /* /dev/shm/OpenRetroFrames-<pid>, readable only by this user. The
++       * pages are only touched once written, so the 16 MiB costs nothing
++       * until a phone watches. OpenRetro removes the name after the game. */
++      int fd;
++      size_t bytes = sizeof(*shared) + OPENRETRO_FRAME_BYTES;
++      snprintf(name, sizeof(name), "/OpenRetroFrames-%lu",
++            (unsigned long)getpid());
++      fd = shm_open(name, O_RDWR | O_CREAT, 0600);
++      if (fd >= 0)
++      {
++         if (ftruncate(fd, (off_t)bytes) == 0)
++         {
++            void *view = mmap(NULL, bytes, PROT_READ | PROT_WRITE,
++                  MAP_SHARED, fd, 0);
++            if (view != MAP_FAILED)
++               shared = (struct openretro_frame_header*)view;
++         }
++         close(fd);
++      }
++#endif
+       if (shared)
+          shared->magic = OPENRETRO_FRAME_MAGIC;
+       else
+@@ -3848,7 +3885,7 @@ void video_driver_frame(const void *data, unsigned width,
+    if (!video_driver_active)
+       return;
+ 
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__linux__)
+    openretro_share_frame(data, width, height, pitch, video_driver_pix_fmt);
+ #endif
+ 

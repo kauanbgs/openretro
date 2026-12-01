@@ -1,4 +1,5 @@
-//! Opening OpenRetro when the player signs in to Windows. It is a value in the
+//! Opening OpenRetro when the player signs in to Windows (or to a Linux desktop,
+//! through an XDG autostart entry). It is a value in the
 //! per-user Run key, so it needs no administrator rights and the player (or
 //! Windows' own Startup apps page) can remove it at any time. Off until chosen.
 #[cfg(windows)]
@@ -19,6 +20,17 @@ fn reg(args: &[&str]) -> std::io::Result<std::process::Output> {
         .output()
 }
 
+/// Linux desktops start the entries in ~/.config/autostart when the player
+/// signs in (XDG Autostart); removing the file turns it off again.
+#[cfg(target_os = "linux")]
+fn desktop_entry() -> Option<std::path::PathBuf> {
+    let config = std::env::var_os("XDG_CONFIG_HOME")
+        .map(std::path::PathBuf::from)
+        .filter(|path| path.is_absolute())
+        .or_else(|| std::env::var_os("HOME").map(|home| std::path::PathBuf::from(home).join(".config")))?;
+    Some(config.join("autostart").join("openretro.desktop"))
+}
+
 #[tauri::command]
 pub fn autostart_enabled() -> bool {
     #[cfg(windows)]
@@ -27,7 +39,11 @@ pub fn autostart_enabled() -> bool {
             .map(|output| output.status.success())
             .unwrap_or(false)
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "linux")]
+    {
+        desktop_entry().is_some_and(|path| path.is_file())
+    }
+    #[cfg(not(any(windows, target_os = "linux")))]
     false
 }
 
@@ -51,9 +67,31 @@ pub fn set_autostart(enabled: bool) -> Result<()> {
             Err(String::from_utf8_lossy(&output.stderr).trim().to_string())
         }
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "linux")]
+    {
+        let path = desktop_entry().ok_or("Não foi possível achar a pasta de configuração.")?;
+        if !enabled {
+            return match std::fs::remove_file(&path) {
+                Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e.to_string()),
+                _ => Ok(()),
+            };
+        }
+        // An AppImage runs from a temporary mount; $APPIMAGE is its real file.
+        let exe = std::env::var_os("APPIMAGE")
+            .map(std::path::PathBuf::from)
+            .filter(|path| path.is_file())
+            .map_or_else(|| std::env::current_exe().map_err(|e| e.to_string()), Ok)?;
+        let exe = exe.to_string_lossy().replace('\\', "\\\\").replace('"', "\\\"");
+        let entry = format!(
+            "[Desktop Entry]\nType=Application\nName=OpenRetro\nExec=\"{exe}\"\nIcon=openretro\nX-GNOME-Autostart-enabled=true\n"
+        );
+        std::fs::create_dir_all(path.parent().ok_or("Pasta de inicialização inválida.")?)
+            .map_err(|e| e.to_string())?;
+        std::fs::write(&path, entry).map_err(|e| e.to_string())
+    }
+    #[cfg(not(any(windows, target_os = "linux")))]
     {
         let _ = enabled;
-        Err("Iniciar com o sistema só está disponível no Windows.".into())
+        Err("Iniciar com o sistema só está disponível no Windows e no Linux.".into())
     }
 }

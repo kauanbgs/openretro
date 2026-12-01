@@ -58,6 +58,9 @@ raw-window-handle = "0.6"
 # Loads the runtime's SDL2 for background controller input, and maps the
 # runtime's shared frames and audio for phone play.
 libc = "0.2"
+# Account sessions stay in the desktop's Secret Service (GNOME Keyring,
+# KWallet), as they stay in the Windows credential vault.
+keyring = { version = "3", features = ["sync-secret-service", "crypto-rust"] }
 
 [target.'cfg(windows)'.dependencies]
 # Phone play: screen capture. Audio comes directly from the managed game runtime.

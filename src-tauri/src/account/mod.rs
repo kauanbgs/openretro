@@ -42,13 +42,17 @@ impl AccountError {
     fn vault() -> Self {
         Self::new(
             "vault",
-            "Não foi possível acessar o Gerenciador de Credenciais do Windows. Tente novamente.",
+            if cfg!(windows) {
+                "Não foi possível acessar o Gerenciador de Credenciais do Windows. Tente novamente."
+            } else {
+                "Não foi possível acessar o chaveiro do sistema (GNOME Keyring ou KWallet). Verifique se ele está desbloqueado e tente novamente."
+            },
         )
     }
     fn unsupported() -> Self {
         Self::new(
             "unsupported",
-            "O login está disponível no aplicativo para Windows.",
+            "O login está disponível no aplicativo para Windows e Linux.",
         )
     }
     fn unauthorized() -> Self {
@@ -96,7 +100,7 @@ pub struct SessionView {
 impl SessionView {
     fn empty() -> Self {
         Self {
-            supported: cfg!(windows),
+            supported: cfg!(any(windows, target_os = "linux")),
             has_session: false,
             online: false,
             user: None,
@@ -430,7 +434,7 @@ impl<V: Vault> Service<V> {
     }
 }
 fn service() -> AccountResult<Service<NativeVault>> {
-    if !cfg!(windows) {
+    if !cfg!(any(windows, target_os = "linux")) {
         return Err(AccountError::unsupported());
     }
     let origin = configured_origin()?;
@@ -440,7 +444,7 @@ fn service() -> AccountResult<Service<NativeVault>> {
 
 #[tauri::command]
 pub async fn account_session(gate: tauri::State<'_, AccountGate>) -> AccountResult<SessionView> {
-    if !cfg!(windows) {
+    if !cfg!(any(windows, target_os = "linux")) {
         return Ok(SessionView::empty());
     }
     let _guard = gate.0.lock().await;

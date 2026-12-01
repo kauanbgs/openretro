@@ -2,8 +2,8 @@
 //! sound (`process_audio`). Never records a system output device: calls,
 //! notifications and browser audio stay on the host.
 use axum::body::Bytes;
+use super::shared_memory::View;
 use std::{
-    ffi::c_void,
     sync::{
         atomic::{AtomicBool, Ordering},
         Arc,
@@ -17,21 +17,6 @@ const MAGIC: u32 = 0x3141_524f;
 const HEADER: usize = 32;
 const FRAMES: usize = 16384;
 const RING_BYTES: usize = FRAMES * 4; // interleaved stereo i16
-const FILE_MAP_READ: u32 = 4;
-
-#[link(name = "kernel32")]
-extern "system" {
-    fn OpenFileMappingW(access: u32, inherit: i32, name: *const u16) -> *mut c_void;
-    fn MapViewOfFile(
-        mapping: *mut c_void,
-        access: u32,
-        high: u32,
-        low: u32,
-        size: usize,
-    ) -> *mut c_void;
-    fn UnmapViewOfFile(view: *const c_void) -> i32;
-    fn CloseHandle(handle: *mut c_void) -> i32;
-}
 
 #[derive(Default)]
 struct Cursor {
@@ -66,35 +51,21 @@ impl Cursor {
 }
 
 struct Mapping {
-    handle: *mut c_void,
+    _shared: View,
     view: *const u8,
     ring: Vec<u8>,
     cursor: Cursor,
 }
 impl Mapping {
     fn open(pid: u32) -> Option<Self> {
-        let name: Vec<u16> = format!("Local\\OpenRetroAudio-{pid}")
-            .encode_utf16()
-            .chain(Some(0))
-            .collect();
-        unsafe {
-            let handle = OpenFileMappingW(FILE_MAP_READ, 0, name.as_ptr());
-            if handle.is_null() {
-                return None;
-            }
-            // Explicit size makes Windows reject a mapping shorter than the protocol.
-            let view = MapViewOfFile(handle, FILE_MAP_READ, 0, 0, HEADER + RING_BYTES) as *const u8;
-            if view.is_null() {
-                CloseHandle(handle);
-                return None;
-            }
-            Some(Self {
-                handle,
-                view,
-                ring: vec![0; RING_BYTES],
-                cursor: Cursor::default(),
-            })
-        }
+        let shared = View::open("OpenRetroAudio", pid, HEADER + RING_BYTES, false)?;
+        let view = shared.as_ptr() as *const u8;
+        Some(Self {
+            _shared: shared,
+            view,
+            ring: vec![0; RING_BYTES],
+            cursor: Cursor::default(),
+        })
     }
     fn field(&self, index: usize) -> u32 {
         unsafe { std::ptr::read_volatile((self.view as *const u32).add(index)) }
@@ -121,14 +92,6 @@ impl Mapping {
             return None;
         }
         self.cursor.packet(&self.ring, written, rate)
-    }
-}
-impl Drop for Mapping {
-    fn drop(&mut self) {
-        unsafe {
-            UnmapViewOfFile(self.view as *const c_void);
-            CloseHandle(self.handle);
-        }
     }
 }
 
@@ -205,43 +168,100 @@ mod tests {
         ring[at * 4..at * 4 + 2].copy_from_slice(&left.to_le_bytes());
         ring[at * 4 + 2..at * 4 + 4].copy_from_slice(&right.to_le_bytes());
     }
+    /// A writable mapping standing in for the runtime's, removed on drop.
+    struct Publisher {
+        view: *mut u8,
+        #[cfg(windows)]
+        handle: *mut std::ffi::c_void,
+        #[cfg(not(windows))]
+        name: std::ffi::CString,
+    }
+    impl Publisher {
+        fn create(pid: u32) -> Self {
+            let size = HEADER + RING_BYTES;
+            #[cfg(windows)]
+            unsafe {
+                use std::ffi::c_void;
+                #[link(name = "kernel32")]
+                extern "system" {
+                    fn CreateFileMappingW(
+                        file: *mut c_void,
+                        attributes: *const c_void,
+                        protection: u32,
+                        high: u32,
+                        low: u32,
+                        name: *const u16,
+                    ) -> *mut c_void;
+                    fn MapViewOfFile(
+                        mapping: *mut c_void,
+                        access: u32,
+                        high: u32,
+                        low: u32,
+                        size: usize,
+                    ) -> *mut c_void;
+                }
+                let name: Vec<u16> = format!("Local\\OpenRetroAudio-{pid}")
+                    .encode_utf16()
+                    .chain(Some(0))
+                    .collect();
+                let handle = CreateFileMappingW(
+                    -1isize as *mut c_void,
+                    std::ptr::null(),
+                    4,
+                    0,
+                    size as u32,
+                    name.as_ptr(),
+                );
+                assert!(!handle.is_null());
+                let view = MapViewOfFile(handle, 6, 0, 0, size) as *mut u8;
+                assert!(!view.is_null());
+                Self { view, handle }
+            }
+            #[cfg(not(windows))]
+            unsafe {
+                let name = std::ffi::CString::new(format!("/OpenRetroAudio-{pid}")).unwrap();
+                let fd = libc::shm_open(name.as_ptr(), libc::O_RDWR | libc::O_CREAT, 0o600);
+                assert!(fd >= 0);
+                assert_eq!(libc::ftruncate(fd, size as libc::off_t), 0);
+                let view = libc::mmap(
+                    std::ptr::null_mut(),
+                    size,
+                    libc::PROT_READ | libc::PROT_WRITE,
+                    libc::MAP_SHARED,
+                    fd,
+                    0,
+                );
+                libc::close(fd);
+                assert_ne!(view, libc::MAP_FAILED);
+                Self { view: view as *mut u8, name }
+            }
+        }
+    }
+    impl Drop for Publisher {
+        fn drop(&mut self) {
+            #[cfg(windows)]
+            unsafe {
+                #[link(name = "kernel32")]
+                extern "system" {
+                    fn UnmapViewOfFile(view: *const std::ffi::c_void) -> i32;
+                    fn CloseHandle(handle: *mut std::ffi::c_void) -> i32;
+                }
+                UnmapViewOfFile(self.view as *const std::ffi::c_void);
+                CloseHandle(self.handle);
+            }
+            #[cfg(not(windows))]
+            unsafe {
+                libc::munmap(self.view as *mut std::ffi::c_void, HEADER + RING_BYTES);
+                libc::shm_unlink(self.name.as_ptr());
+            }
+        }
+    }
     #[test]
     fn reads_only_the_selected_runtime_mapping_and_rejects_incomplete_writes() {
-        #[link(name = "kernel32")]
-        extern "system" {
-            fn CreateFileMappingW(
-                file: *mut c_void,
-                attributes: *const c_void,
-                protection: u32,
-                high: u32,
-                low: u32,
-                name: *const u16,
-            ) -> *mut c_void;
-        }
         let pid = std::process::id();
-        let name: Vec<u16> = format!("Local\\OpenRetroAudio-{pid}")
-            .encode_utf16()
-            .chain(Some(0))
-            .collect();
+        let publisher = Publisher::create(pid);
+        let view = publisher.view;
         unsafe {
-            let handle = CreateFileMappingW(
-                -1isize as *mut c_void,
-                std::ptr::null(),
-                4,
-                0,
-                (HEADER + RING_BYTES) as u32,
-                name.as_ptr(),
-            );
-            assert!(!handle.is_null());
-            let view = MapViewOfFile(handle, 6, 0, 0, HEADER + RING_BYTES) as *mut u8;
-            assert!(!view.is_null());
-            // Mapping's Drop also releases this test publisher's writable view.
-            let publisher = Mapping {
-                handle,
-                view,
-                ring: Vec::new(),
-                cursor: Cursor::default(),
-            };
             let fields = view as *mut u32;
             fields.add(0).write(MAGIC);
             fields.add(3).write(48000);
@@ -259,10 +279,9 @@ mod tests {
             assert_eq!(&packet[5..], &[1, 2, 3, 4]);
             assert!(reader.read().is_none());
             drop(reader);
-            drop(publisher);
         }
+        drop(publisher);
     }
-
     #[test]
     fn starts_live_and_preserves_stereo_pcm_format() {
         let mut ring = vec![0; RING_BYTES];

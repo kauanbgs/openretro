@@ -98,7 +98,36 @@ mod windows {
         }
     }
 }
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+mod secret_service {
+    use super::*;
+    fn entry(name: &str) -> AccountResult<keyring::Entry> {
+        keyring::Entry::new(name, "OpenRetro").map_err(|_| AccountError::vault())
+    }
+    impl Vault for NativeVault {
+        fn read(&self) -> AccountResult<Option<String>> {
+            match entry(&self.0)?.get_password() {
+                Ok(token) if super::super::valid_token(&token) => Ok(Some(token)),
+                Ok(_) => Err(AccountError::vault()),
+                Err(keyring::Error::NoEntry) => Ok(None),
+                Err(_) => Err(AccountError::vault()),
+            }
+        }
+        fn write(&self, token: &str) -> AccountResult<()> {
+            if !super::super::valid_token(token) {
+                return Err(AccountError::vault());
+            }
+            entry(&self.0)?.set_password(token).map_err(|_| AccountError::vault())
+        }
+        fn clear(&self) -> AccountResult<()> {
+            match entry(&self.0)?.delete_credential() {
+                Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
+                Err(_) => Err(AccountError::vault()),
+            }
+        }
+    }
+}
+#[cfg(not(any(windows, target_os = "linux")))]
 impl Vault for NativeVault {
     fn read(&self) -> AccountResult<Option<String>> {
         Err(AccountError::unsupported())
@@ -108,6 +137,23 @@ impl Vault for NativeVault {
     }
     fn clear(&self) -> AccountResult<()> {
         Err(AccountError::unsupported())
+    }
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod linux_tests {
+    use super::*;
+    #[test]
+    #[ignore = "manual Secret Service integration; uses and deletes only a dedicated test entry"]
+    fn secret_service_roundtrip() {
+        let vault = NativeVault(format!("OpenRetro/Tests/Social/{}", uuid::Uuid::new_v4()));
+        assert!(vault.read().unwrap().is_none());
+        let token = "a".repeat(64);
+        vault.write(&token).unwrap();
+        assert_eq!(vault.read().unwrap().as_deref(), Some(token.as_str()));
+        assert!(vault.write("malformed").is_err());
+        vault.clear().unwrap();
+        assert!(vault.read().unwrap().is_none());
     }
 }
 

@@ -3,8 +3,8 @@
 //! own resolution; GPU cores (N64, PSP, PS2) publish a readback of the
 //! finished picture while OpenRetro marks a phone as watching. Both work with
 //! the PC's screen off or covered.
+use super::shared_memory::{tick_ms, View};
 use std::{
-    ffi::c_void,
     sync::{
         atomic::{AtomicBool, AtomicU64, Ordering},
         Arc,
@@ -25,26 +25,9 @@ const READBACK_QUALITY: u8 = 75;
 /// and more Wi-Fi than phones keep up with.
 const MAX_WIDTH: usize = 640;
 const MAX_HEIGHT: usize = 480;
-const FILE_MAP_WRITE: u32 = 2;
-const FILE_MAP_READ: u32 = 4;
 /// Header fields, in u32 units.
 const SEQUENCE: usize = 1;
 const WANTED: usize = 6;
-
-#[link(name = "kernel32")]
-extern "system" {
-    fn OpenFileMappingW(access: u32, inherit: i32, name: *const u16) -> *mut c_void;
-    fn MapViewOfFile(
-        mapping: *mut c_void,
-        access: u32,
-        high: u32,
-        low: u32,
-        size: usize,
-    ) -> *mut c_void;
-    fn UnmapViewOfFile(view: *const c_void) -> i32;
-    fn CloseHandle(handle: *mut c_void) -> i32;
-    fn GetTickCount() -> u32;
-}
 
 /// libretro pixel formats, plus the runtime's GPU readback.
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -165,29 +148,15 @@ enum Converted {
 }
 
 struct Mapping {
-    handle: *mut c_void,
+    _shared: View,
     view: *mut u8,
 }
 
 impl Mapping {
     fn open(pid: u32) -> Option<Self> {
-        let name: Vec<u16> = format!("Local\\OpenRetroFrames-{pid}")
-            .encode_utf16()
-            .chain(Some(0))
-            .collect();
-        let access = FILE_MAP_READ | FILE_MAP_WRITE;
-        unsafe {
-            let handle = OpenFileMappingW(access, 0, name.as_ptr());
-            if handle.is_null() {
-                return None;
-            }
-            let view = MapViewOfFile(handle, access, 0, 0, 0) as *mut u8;
-            if view.is_null() {
-                CloseHandle(handle);
-                return None;
-            }
-            Some(Self { handle, view })
-        }
+        let shared = View::open("OpenRetroFrames", pid, HEADER + MAX_BYTES, true)?;
+        let view = shared.as_ptr();
+        Some(Self { _shared: shared, view })
     }
 
     fn field(&self, index: usize) -> u32 {
@@ -196,7 +165,7 @@ impl Mapping {
 
     /// Tells the runtime a phone is watching, so GPU cores read frames back.
     fn want(&self) {
-        unsafe { std::ptr::write_volatile((self.view as *mut u32).add(WANTED), GetTickCount()) };
+        unsafe { std::ptr::write_volatile((self.view as *mut u32).add(WANTED), tick_ms()) };
     }
 
     /// Copies the latest complete frame, or None while one is being written.
@@ -224,15 +193,6 @@ impl Mapping {
         std::sync::atomic::fence(Ordering::Acquire);
         // A frame written while copying is skipped; the next poll gets it.
         (self.field(SEQUENCE) == sequence).then_some((sequence, format, width, height, pitch))
-    }
-}
-
-impl Drop for Mapping {
-    fn drop(&mut self) {
-        unsafe {
-            UnmapViewOfFile(self.view as *const c_void);
-            CloseHandle(self.handle);
-        }
     }
 }
 
