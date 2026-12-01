@@ -86,3 +86,59 @@ jobs:
           $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
           $stable = Join-Path $env:RUNNER_TEMP "OpenRetro-Setup.exe"
           gh release upload "v$version" $stable --clobber
+  # Runs after the Windows job so the release and its latest.json exist; the
+  # Linux AppImage and .deb are then added to the same release.
+  release-linux:
+    needs: release
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Restore compiled Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          shared-key: desktop-release-v1-${{ runner.os }}
+      - name: Install Tauri build dependencies
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev librsvg2-dev libayatana-appindicator3-dev
+      - run: npm ci
+      - name: Prepare minimal OpenRetro Runtime for Linux
+        uses: ./.github/actions/runtime-linux
+      - name: Read release notes
+        run: |
+          version="$(node -p "require('./src-tauri/tauri.conf.json').version")"
+          delimiter="RELEASE_NOTES_$(uuidgen | tr -d -)"
+          {
+            echo "OPENRETRO_RELEASE_NOTES<<$delimiter"
+            cat "docs/RELEASE_$version.md"
+            echo "$delimiter"
+          } >> "$GITHUB_ENV"
+      # The installer is a Windows program; keep tauri-action on the app's config.
+      - run: mv installer "$RUNNER_TEMP/installer-src"
+      - uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: v__VERSION__
+          releaseName: OpenRetro v__VERSION__
+          releaseBody: ${{ env.OPENRETRO_RELEASE_NOTES }}
+          releaseDraft: false
+          prerelease: false
+          updaterJsonKeepRelease: true
+          args: --bundles appimage,deb
+      - name: Attach Linux runtime binary and corresponding source
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version="$(node -p "require('./src-tauri/tauri.conf.json').version")"
+          for file in dist-runtime/*; do
+            gh release upload "v$version" "$file" --clobber
+          done

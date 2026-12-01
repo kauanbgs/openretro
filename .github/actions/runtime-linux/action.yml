@@ -1,0 +1,40 @@
+name: Prepare OpenRetro Runtime (Linux)
+description: Reuse an exactly matching Linux runtime and its source archive, or build them cleanly.
+outputs:
+  cache-hit:
+    description: Whether this exact runtime recipe was already built.
+    value: ${{ steps.cache.outputs.cache-hit }}
+runs:
+  using: composite
+  steps:
+    # No restore-keys: a different recipe must never restore an older runtime.
+    - name: Restore matching runtime package
+      id: cache
+      uses: actions/cache@v4
+      with:
+        path: |
+          src-tauri/resources/runtime/retroarch
+          dist-runtime
+        key: runtime-linux-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('runtime/retroarch/**', '.github/actions/runtime-linux/action.yml') }}
+    - name: Install runtime build dependencies
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y build-essential pkg-config patchelf \
+          libsdl2-dev libpulse-dev libasound2-dev libudev-dev \
+          libgl-dev libegl-dev libx11-dev libx11-xcb-dev libxext-dev libxrandr-dev \
+          libxinerama-dev libxxf86vm-dev libxi-dev libxss-dev libxkbcommon-dev \
+          libwayland-dev wayland-protocols
+    - name: Build minimal OpenRetro Runtime on cache miss
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: bash ./runtime/retroarch/build-linux.sh
+    - name: Verify runtime binary
+      shell: bash
+      run: |
+        runtime=src-tauri/resources/runtime/retroarch
+        test -x "$runtime/retroarch"
+        test -f "$runtime/runtime-manifest.json"
+        test -f "$runtime/licenses/RetroArch-GPL-3.0.txt"
+        "$runtime/retroarch" --features | grep -q "Command interface support: yes"
+        ! ldd "$runtime/retroarch" | grep "not found"

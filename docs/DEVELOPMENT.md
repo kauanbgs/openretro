@@ -329,6 +329,30 @@ npm run tauri build
 
 Windows MSVC prerequisite: **Desktop development with C++**, including the Windows SDK. Linux (Ubuntu/Debian): `libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev librsvg2-dev libayatana-appindicator3-dev`. macOS is not validated in this milestone.
 
+### Linux
+
+`npm run tauri` works on Linux too: it runs the Tauri CLI directly, while on
+Windows it still goes through `scripts/tauri.ps1`. To play classic consoles
+with "press Play" on Linux, build the Linux OpenRetro Runtime once before
+`tauri dev` or `tauri build`:
+
+```bash
+sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev librsvg2-dev libayatana-appindicator3-dev patchelf libsdl2-dev libpulse-dev libasound2-dev libudev-dev libgl-dev libegl-dev libx11-dev libx11-xcb-dev libxext-dev libxrandr-dev libxinerama-dev libxxf86vm-dev libxi-dev libxss-dev libxkbcommon-dev libwayland-dev wayland-protocols
+npm ci
+npm run build:runtime:linux
+npm run tauri dev
+# AppImage and .deb:
+npm run bundle:linux
+```
+
+On Linux the runtime installs and registers itself at startup and downloads
+each console's core from the libretro buildbot on first play, as on Windows.
+The game opens fullscreen in the runtime's own window instead of inside
+OpenRetro's window, so OpenRetro's in-game menu (F1) is not available yet:
+**Esc**, or **L1+R1+Start+Select** on a controller, ends the game and saves
+the automatic state; F2/F4 save and load the current slot. PS3, PCSX2
+standalone, phone play and Party controller relays remain Windows-only.
+
 ## LaunchBox catalog
 
 The desktop app downloads the public [LaunchBox Games Database](https://gamesdb.launchbox-app.com/) dump on first launch and builds a local SQLite index for the 16 supported consoles. No API key or account is needed. Open **Catálogo** to follow download/indexing progress; failed downloads can be retried there. An existing index stays usable during its weekly background refresh.

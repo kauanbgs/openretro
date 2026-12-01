@@ -387,13 +387,23 @@ impl KeyLayout {
     }
 }
 
+/// Outside Windows the runtime is not embedded in OpenRetro's window and has no
+/// OpenRetro menu (F1) yet: it fills the screen on its own, and Esc, or
+/// L1+R1+Start+Select on a controller, ends the game. The automatic state is
+/// still saved on the way out.
+const STANDALONE: bool = !cfg!(windows);
+/// RetroArch's `input_quit_gamepad_combo` value for L1+R1+Start+Select.
+const QUIT_COMBO_L1_R1_START_SELECT: u8 = 3;
+
 fn keyboard_bindings(keys: &KeyLayout) -> String {
     let mut config = String::new();
     for (option, key) in &keys.0 {
         config.push_str(&format!("{option} = \"{key}\"\n"));
     }
     for key in DISABLED_HOTKEYS {
-        config.push_str(&format!("{key} = \"nul\"\n"));
+        // Esc is reserved, so no player binding can take it.
+        let value = if STANDALONE && *key == "input_exit_emulator" { "escape" } else { "nul" };
+        config.push_str(&format!("{key} = \"{value}\"\n"));
     }
     config
 }
@@ -408,7 +418,6 @@ fn render(
     let mut config = String::from(
         r#"# OpenRetro in-game controls. Regenerated on launch.
 config_save_on_exit = "false"
-video_fullscreen = "false"
 video_windowed_fullscreen = "false"
 video_window_show_decorations = "false"
 input_joypad_driver = "sdl2"
@@ -418,7 +427,6 @@ input_menu_toggle_btn = "999"
 input_enable_hotkey = "nul"
 input_enable_hotkey_btn = "nul"
 input_menu_toggle_gamepad_combo = "0"
-input_quit_gamepad_combo = "0"
 all_users_control_menu = "true"
 menu_pause_libretro = "true"
 pause_nonactive = "false"
@@ -468,6 +476,10 @@ input_state_slot_increase = "f7"
 input_state_slot_decrease = "f6"
 "#,
     );
+    config.push_str(&format!(
+        "video_fullscreen = \"{STANDALONE}\"\ninput_quit_gamepad_combo = \"{}\"\n",
+        if STANDALONE { QUIT_COMBO_L1_R1_START_SELECT } else { 0 }
+    ));
     config.push_str(&keyboard_bindings(keys));
     // Phone play relays each phone's buttons to these loopback ports, one per player.
     config.push_str(&format!(
@@ -661,7 +673,7 @@ mod tests {
         )
         .unwrap();
         let text = std::fs::read_to_string(config).unwrap();
-        assert!(text.contains("video_fullscreen = \"false\""));
+        assert!(text.contains(if cfg!(windows) { "video_fullscreen = \"false\"" } else { "video_fullscreen = \"true\"" }));
         assert!(text.contains("input_menu_toggle_gamepad_combo = \"0\""));
         assert!(text.contains("stdin_cmd_enable = \"true\""));
         assert!(text.contains("network_cmd_enable = \"false\""));
@@ -670,7 +682,13 @@ mod tests {
         assert!(text.contains("quit_press_twice = \"false\""));
         assert!(text.contains("input_player1_l2 = \"e\""));
         assert!(text.contains("input_player1_l_x_plus = \"l\""));
-        assert!(text.contains("input_exit_emulator = \"nul\""));
+        if cfg!(windows) {
+            assert!(text.contains("input_exit_emulator = \"nul\""));
+            assert!(text.contains("input_quit_gamepad_combo = \"0\""));
+        } else {
+            assert!(text.contains("input_exit_emulator = \"escape\""));
+            assert!(text.contains("input_quit_gamepad_combo = \"3\""));
+        }
         assert!(text.contains("network_remote_enable_user_p4 = \"true\""));
         assert!(text.contains("menu_driver = \"rgui\""));
         assert!(!text.contains("savefile_directory"));

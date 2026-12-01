@@ -54,3 +54,9 @@ jobs:
       - uses: actions/checkout@v5
       - name: Prepare and verify minimal OpenRetro Runtime
         uses: ./.github/actions/runtime
+  runtime-linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Prepare and verify minimal OpenRetro Runtime for Linux
+        uses: ./.github/actions/runtime-linux

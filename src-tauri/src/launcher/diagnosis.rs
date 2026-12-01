@@ -16,8 +16,12 @@ const DRIVER_KEY: &str = "runtime_video_driver";
 pub const OPENGL: &str = "gl";
 pub const DIRECT3D11: &str = "d3d11";
 
-/// The video driver this PC uses for the runtime.
+/// The video driver this PC uses for the runtime. Linux has no Direct3D, so
+/// its runtime always draws with OpenGL.
 pub fn video_driver(conn: &Connection) -> String {
+    if !cfg!(windows) {
+        return OPENGL.into();
+    }
     conn.query_row(
         "SELECT value FROM settings WHERE key=?1",
         [DRIVER_KEY],
@@ -118,6 +122,9 @@ pub fn explain(conn: &Connection, log: &Path, code: Option<i32>, fallback: Strin
     let driver = video_driver(conn);
     let details = log.display();
     match classify(&read_log(log), code) {
+        Failure::Video if !cfg!(windows) => format!(
+            "O driver de vídeo deste PC não conseguiu abrir o jogo com OpenGL. Instale os drivers de vídeo da sua distribuição (Mesa, ou o driver da NVIDIA) e tente de novo. Detalhes em {details}"
+        ),
         Failure::Video if driver == OPENGL => match set_video_driver(conn, DIRECT3D11) {
             Ok(()) => {
                 log::warn!("OpenGL failed in the runtime; switching to Direct3D 11");
@@ -198,6 +205,7 @@ mod tests {
         assert_eq!(classify("[GL] Version: 4.6.\n", Some(1)), Failure::Unknown);
     }
 
+    #[cfg(windows)]
     #[test]
     fn opengl_failure_switches_to_direct3d_once() {
         let conn = Connection::open_in_memory().unwrap();
@@ -217,6 +225,22 @@ mod tests {
             !second.starts_with(VIDEO_FALLBACK) && second.contains("driver"),
             "{second}"
         );
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn linux_keeps_opengl_and_explains_the_driver() {
+        let conn = Connection::open_in_memory().unwrap();
+        conn.execute_batch("CREATE TABLE settings(key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+            .unwrap();
+        let dir =
+            std::env::temp_dir().join(format!("openretro-diagnosis-{}", uuid::Uuid::new_v4()));
+        let log = session_log(&dir).unwrap();
+        std::fs::write(&log, "[Video] Cannot open video driver. Exiting...\n").unwrap();
+        let message = explain(&conn, &log, Some(1), "falhou".into());
+        assert!(!message.starts_with(VIDEO_FALLBACK) && message.contains("Mesa"), "{message}");
+        assert_eq!(video_driver(&conn), OPENGL);
         let _ = std::fs::remove_dir_all(dir);
     }
 }
