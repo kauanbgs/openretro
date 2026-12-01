@@ -13,7 +13,7 @@ pub mod bios;
 mod diagnosis;
 pub mod netplay;
 mod managed_process;
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 pub mod rpcs3;
 pub mod runtime_menu;
 pub mod save_states;
@@ -223,7 +223,7 @@ pub async fn launch_game(
   // Player 1's keys, with the ones changed in Configurações › Teclado.
   let keys=runtime_menu::KeyLayout::from_settings(settings.as_ref());
   // The runtime's SDL2 tells which controllers are connected.
-  let sdl_library=database::emulators(&conn)?.into_iter().find(|e|e.id=="openretro-retroarch").and_then(|e|std::path::Path::new(&e.executable_path).parent().map(|dir|dir.join("SDL2.dll")));
+  let sdl_library=database::emulators(&conn)?.into_iter().find(|e|e.id=="openretro-retroarch").and_then(|e|std::path::Path::new(&e.executable_path).parent().map(|dir|dir.join(crate::in_game::sdl::RUNTIME_LIBRARY)));
   let hardcore_wanted=crate::achievements::hardcore_enabled(&conn);
   // The player may start from another of the game's files (a Switch update or
   // DLC); only the entry's own file and the ones added to it count.
@@ -251,7 +251,7 @@ pub async fn launch_game(
  // or boot the same managed emulator at the same time.
  let runtime_session=if managed_retroarch || hosted { Some(crate::in_game::reserve(&app, &id, &entry.game.title, slot.unwrap_or(0).max(0))?) } else { None };
  crate::remote_play::input::dpad_as_stick(&entry.game.platform_id);
- #[cfg(windows)]
+ #[cfg(any(windows, target_os = "linux"))]
  if ps3 {
     let ready=rpcs3::prepare(&app).and_then(|_|rpcs3::ensure_disc_key(&app,&game_path));
     // Updates are best effort: without Sony's servers the game still starts.
@@ -263,8 +263,8 @@ pub async fn launch_game(
     let _=app.emit("ps3-setup","");
     ready?;
  }
- #[cfg(not(windows))]
- if ps3 { return Err("Jogos de PS3 só rodam no Windows por enquanto.".into()); }
+ #[cfg(not(any(windows, target_os = "linux")))]
+ if ps3 { return Err("Jogos de PS3 só rodam no Windows e no Linux por enquanto.".into()); }
  let executable=filesystem::executable(&emulator.executable_path)?;
  // A Party or phone play running when a PS3 game starts seats its players as
  // J2-J4 (a phone can also be J1); RPCS3 reads its controllers only at boot.
@@ -356,7 +356,9 @@ pub async fn launch_game(
  } else if ps3 {
     #[cfg(windows)]
     { rpcs3::launch_args(executable.parent().ok_or("Invalid RPCS3 directory.")?, sdl_library.as_deref(), &game_path, party_pads.is_some(), phones)? }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "linux")]
+    { rpcs3::launch_args(&rpcs3::directory(&app)?, sdl_library.as_deref(), &game_path, false, false)? }
+    #[cfg(not(any(windows, target_os = "linux")))]
     { let _=&sdl_library; unreachable!() }
  } else { entry.item.runtime_args.iter().map(|a|a.replace("{game}",&game_path.to_string_lossy()).replace("{bios}",&bios.as_ref().map(|p|p.to_string_lossy().into_owned()).unwrap_or_default())).collect() };
  if !managed_retroarch && !ps3 && !entry.item.runtime_args.iter().any(|a|a.contains("{game}")) {
@@ -399,6 +401,8 @@ pub async fn launch_game(
  if switch { command.env("__COMPAT_LAYER","RunAsInvoker"); }
  // OpenRetro holds the game inside its X11 window (XWayland on Wayland
  // desktops), so the emulators it embeds must open X11 windows too.
+ #[cfg(target_os = "linux")]
+ if ps3 { command.envs(rpcs3::environment(&rpcs3::directory(&app)?)).current_dir(rpcs3::directory(&app)?); }
  #[cfg(target_os = "linux")]
  if managed_retroarch || hosted { command.env_remove("WAYLAND_DISPLAY").env("SDL_VIDEODRIVER","x11").env("QT_QPA_PLATFORM","xcb"); }
  let child=managed_process::ManagedChild::spawn(&mut command);
