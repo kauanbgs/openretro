@@ -91,6 +91,27 @@ For development only, `npm run prepare:runtime:official` prepares the trimmed
 official distribution. Release builds reject that fallback and require a
 manifest whose kind is `openretro-minimal`.
 
+## Build on Linux
+
+`runtime/retroarch/build-linux.sh` builds the same pinned commit with the same
+patches and feature list. It drops the Windows-only drivers from
+`configure-flags.txt` and appends `configure-flags-linux.txt` (OpenGL through
+GLX and EGL, X11 and Wayland, PulseAudio and ALSA, SDL2 and udev input). The
+patches that publish frames and audio for phone play are Windows-only and
+compile out. SDL2 is copied into `lib/` and found through the binary's
+`$ORIGIN/lib` RUNPATH; graphics, display, sound and udev libraries come from
+the user's system. Build on the oldest distribution you support (CI uses
+Ubuntu 22.04) so the binary runs on newer glibc versions.
+
+```bash
+npm run build:runtime:linux
+```
+
+The package goes to `src-tauri/resources/runtime/retroarch`; the archives are
+`dist-runtime/openretro-runtime-linux-<arch>.tar.gz` and
+`dist-runtime/openretro-runtime-source-linux-<version>-r<revision>.tar.gz`.
+`npm run build:runtime:linux:dev` reuses the previous checkout and objects.
+
 ## Updating upstream
 
 The validation and publication workflows share the local

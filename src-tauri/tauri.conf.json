@@ -54,6 +54,27 @@
       "nsis": {
         "installerIcon": "icons/icon.ico"
       }
+    },
+    "linux": {
+      "deb": {
+        "depends": [
+          "libasound2 | libasound2t64",
+          "libpulse0",
+          "libudev1",
+          "libgl1",
+          "libegl1",
+          "libx11-6",
+          "libxi6",
+          "libxinerama1",
+          "libxrandr2",
+          "libxss1",
+          "libxxf86vm1",
+          "libxkbcommon0",
+          "libwayland-client0",
+          "libwayland-cursor0",
+          "libwayland-egl1"
+        ]
+      }
     }
   },
   "plugins": {

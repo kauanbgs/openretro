@@ -1,0 +1,34 @@
+# Linux drivers for the OpenRetro Runtime. build-linux.sh starts from
+# configure-flags.txt, drops its Windows-only drivers (Direct3D, Raw Input,
+# DirectInput, WASAPI, XAudio) and appends these. Keep one flag per line.
+#
+# Video: OpenGL through GLX on X11 and EGL on Wayland, the same GL2 driver and
+# GLSL shaders the Windows runtime uses.
+--enable-x11
+--enable-xrandr
+--enable-wayland
+--enable-egl
+--disable-kms
+--disable-xvideo
+--disable-xshm
+--disable-caca
+--disable-sixel
+--disable-vg
+--disable-v4l2
+# Audio: PulseAudio (served by pipewire-pulse on PipeWire desktops) with ALSA as
+# the fallback. The native PipeWire driver would make libpipewire mandatory.
+--disable-pipewire
+--enable-pulse
+--enable-alsa
+--disable-jack
+--disable-oss
+--disable-al
+--disable-roar
+--disable-rsound
+# Input: SDL2 handles controllers; udev reads hotplug and keyboards.
+--enable-udev
+--disable-libdecor
+--disable-mpv
+--disable-dbus
+--disable-systemd
+--disable-freetype

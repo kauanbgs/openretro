@@ -20,20 +20,35 @@ pub mod save_states;
 mod yuzu_config;
 mod ryujinx_config;
 
+/// Where the libretro buildbot publishes cores for this system, and their file
+/// extension there.
+#[cfg(windows)]
+const CORE_BUILDS: (&str, &str) = ("windows/x86_64", "dll");
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+const CORE_BUILDS: (&str, &str) = ("linux/x86_64", "so");
+#[cfg(all(target_os = "linux", target_arch = "aarch64"))]
+const CORE_BUILDS: (&str, &str) = ("linux/armv8", "so");
+#[cfg(not(any(windows, all(target_os = "linux", any(target_arch = "x86_64", target_arch = "aarch64")))))]
+const CORE_BUILDS: (&str, &str) = ("unsupported", "so");
+/// The core's file name on this system, such as `mgba_libretro.so`.
+fn core_file(platform: &str) -> Option<String> {
+    core_name(platform).map(|name| format!("{name}.{}", CORE_BUILDS.1))
+}
+/// The libretro core that runs a console, without the system's extension.
 pub(crate) fn core_name(platform: &str) -> Option<&'static str> {
     Some(match platform {
-        "nes" => "mesen_libretro.dll",
-        "snes" => "snes9x_libretro.dll",
-        "n64" => "mupen64plus_next_libretro.dll",
-        "gb" | "gbc" => "sameboy_libretro.dll",
-        "gba" => "mgba_libretro.dll",
-        "nds" => "melonds_libretro.dll",
-        "sms" | "genesis" | "gg" => "genesis_plus_gx_libretro.dll",
-        "psx" => "pcsx_rearmed_libretro.dll",
-        "psp" => "ppsspp_libretro.dll",
-        "ps2" => "pcsx2_libretro.dll",
-        "arcade" => "fbneo_libretro.dll",
-        "dos" => "dosbox_pure_libretro.dll",
+        "nes" => "mesen_libretro",
+        "snes" => "snes9x_libretro",
+        "n64" => "mupen64plus_next_libretro",
+        "gb" | "gbc" => "sameboy_libretro",
+        "gba" => "mgba_libretro",
+        "nds" => "melonds_libretro",
+        "sms" | "genesis" | "gg" => "genesis_plus_gx_libretro",
+        "psx" => "pcsx_rearmed_libretro",
+        "psp" => "ppsspp_libretro",
+        "ps2" => "pcsx2_libretro",
+        "arcade" => "fbneo_libretro",
+        "dos" => "dosbox_pure_libretro",
         _ => return None,
     })
 }
@@ -42,8 +57,9 @@ fn retroarch_core(
     executable: &std::path::Path,
     platform: &str,
 ) -> Result<std::path::PathBuf> {
-    let name = core_name(platform)
+    let name = core_file(platform)
         .ok_or("This console is not supported by OpenRetro's managed RetroArch runtime.")?;
+    let name = name.as_str();
     let managed = app
         .path()
         .app_data_dir()
@@ -62,7 +78,7 @@ fn retroarch_core(
     if bundled.is_file() {
         return Ok(bundled);
     }
-    let url = format!("https://buildbot.libretro.com/nightly/windows/x86_64/latest/{name}.zip");
+    let url = format!("https://buildbot.libretro.com/nightly/{}/latest/{name}.zip", CORE_BUILDS.0);
     let client = reqwest::blocking::Client::builder()
         .timeout(Duration::from_secs(120))
         .build()
@@ -294,7 +310,6 @@ pub async fn launch_game(
  if let Some(session)=&runtime_session { session.set_hardcore(hardcore); }
  if managed_retroarch && bios::required(&entry.item.platform_id) && !bios::installed(&bios::system_dir(&app.path().app_data_dir().map_err(error)?), &entry.item.platform_id) { return Err("Este console precisa da BIOS. Selecione o arquivo da BIOS na página do jogo ou em Emuladores.".into()); }
  // An app update can ship a newer runtime; copy it before launching so the in-game menu matches it.
- #[cfg(windows)]
  if emulator.id=="openretro-retroarch" { if let Err(message)=crate::commands::install_bundled_retroarch(&app) { log::warn!("Keeping the installed runtime: {message}"); } }
  if entry.item.platform_id == "psx" && !managed_retroarch && (bios.is_none() || !entry.item.runtime_args.iter().any(|a|a.contains("{bios}"))) { return Err("Configure your BIOS path and the emulator's BIOS argument before playing.".into()); }
  if managed_retroarch && entry.item.platform_id=="ps2" {

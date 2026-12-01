@@ -66,7 +66,6 @@ pub fn run() {
             app.manage(mods::ModService::default());
             mods::recover(app.handle());
             in_game::setup(app.handle())?;
-            #[cfg(windows)]
             {
                 // Copying the runtime takes a moment; the window opens meanwhile.
                 let handle = app.handle().clone();

@@ -6,7 +6,6 @@ use crate::{
 use rusqlite::params;
 #[cfg(windows)]
 use std::process::Command;
-#[cfg(windows)]
 use tauri::Emitter;
 use tauri::{Manager, State};
 
@@ -114,33 +113,32 @@ pub async fn install_emulator(id: String, app: tauri::AppHandle) -> Result<Strin
         .await
         .map_err(error)?
 }
-#[cfg_attr(not(windows), allow(unused_variables))]
 fn install_emulator_blocking(id: &str, app: &tauri::AppHandle) -> Result<String> {
     let installer = INSTALLERS
         .iter()
         .find(|installer| installer.id == id)
         .ok_or("This emulator installer is not supported.")?;
+    // OpenRetro Runtime is part of the installer on Windows and Linux. It is
+    // copied into the application data directory once so its configuration
+    // and cores never touch a user-installed RetroArch instance.
+    if installer.id == "retroarch" {
+        emit_install_progress(app, id, installer.name, 12, "Preparing OpenRetro runtime");
+        let executable = install_bundled_retroarch(app)?;
+        emit_install_progress(
+            app,
+            id,
+            installer.name,
+            82,
+            "Configuring classic console support",
+        );
+        register_retroarch(app, executable)?;
+        emit_install_progress(app, id, installer.name, 100, "Ready to play");
+        return Ok("O OpenRetro Runtime está pronto. O core compatível será instalado automaticamente ao jogar.".into());
+    }
     #[cfg(not(windows))]
     return Err("The built-in emulator installer is currently available on Windows only.".into());
     #[cfg(windows)]
     {
-        // OpenRetro Runtime is part of the installer. It is copied into the
-        // application data directory once so its configuration and cores never
-        // touch a user-installed RetroArch instance.
-        if installer.id == "retroarch" {
-            emit_install_progress(app, id, installer.name, 12, "Preparing OpenRetro runtime");
-            let executable = install_bundled_retroarch(app)?;
-            emit_install_progress(
-                app,
-                id,
-                installer.name,
-                82,
-                "Configuring classic console support",
-            );
-            register_retroarch(app, executable)?;
-            emit_install_progress(app, id, installer.name, 100, "Ready to play");
-            return Ok("O OpenRetro Runtime está pronto. O core compatível será instalado automaticamente ao jogar.".into());
-        }
         emit_install_progress(
             app,
             id,
@@ -199,8 +197,6 @@ fn install_emulator_blocking(id: &str, app: &tauri::AppHandle) -> Result<String>
         ))
     }
 }
-// Only the Windows runtime install uses these; tests run them everywhere.
-#[cfg_attr(not(windows), allow(dead_code))]
 fn copy_directory(source: &std::path::Path, destination: &std::path::Path) -> Result<()> {
     std::fs::create_dir_all(destination).map_err(error)?;
     for entry in std::fs::read_dir(source).map_err(error)? {
@@ -219,7 +215,6 @@ fn copy_directory(source: &std::path::Path, destination: &std::path::Path) -> Re
 /// holds the first player's saves, states, screenshots and BIOS, so nothing
 /// is deleted. The manifest goes last: an interrupted copy is retried on the
 /// next launch instead of being taken for an up-to-date runtime.
-#[cfg_attr(not(windows), allow(dead_code))]
 fn update_runtime(bundled: &std::path::Path, runtime: &std::path::Path) -> Result<()> {
     let manifest = runtime.join("runtime-manifest.json");
     if manifest.is_file() {
@@ -238,7 +233,8 @@ fn update_runtime(bundled: &std::path::Path, runtime: &std::path::Path) -> Resul
     std::fs::copy(bundled.join("runtime-manifest.json"), &manifest).map_err(error)?;
     Ok(())
 }
-#[cfg(windows)]
+/// The runtime's executable inside its folder.
+pub(crate) const RUNTIME_BINARY: &str = if cfg!(windows) { "retroarch.exe" } else { "retroarch" };
 pub(crate) fn install_bundled_retroarch(app: &tauri::AppHandle) -> Result<std::path::PathBuf> {
     // Startup and a game launch may both get here; one copy runs at a time.
     static COPYING: std::sync::Mutex<()> = std::sync::Mutex::new(());
@@ -249,20 +245,20 @@ pub(crate) fn install_bundled_retroarch(app: &tauri::AppHandle) -> Result<std::p
         .map_err(error)?
         .join("runtime")
         .join("retroarch");
-    let executable = runtime.join("retroarch.exe");
+    let executable = runtime.join(RUNTIME_BINARY);
     let bundled = app
         .path()
         .resource_dir()
         .map_err(error)?
         .join("runtime")
         .join("retroarch");
-    if executable.is_file() && !bundled.join("retroarch.exe").is_file() {
+    if executable.is_file() && !bundled.join(RUNTIME_BINARY).is_file() {
         return Ok(executable);
     }
-    if !bundled.join("retroarch.exe").is_file()
+    if !bundled.join(RUNTIME_BINARY).is_file()
         || !bundled.join("runtime-manifest.json").is_file()
     {
-        return Err("O OpenRetro Runtime não está presente nesta build. Execute npm run build:runtime antes de empacotar o aplicativo.".into());
+        return Err("O OpenRetro Runtime não está presente nesta build. Execute npm run build:runtime (Windows) ou npm run build:runtime:linux antes de empacotar o aplicativo.".into());
     }
     let bundled_manifest = std::fs::read(bundled.join("runtime-manifest.json")).map_err(error)?;
     if executable.is_file()
@@ -278,7 +274,6 @@ pub(crate) fn install_bundled_retroarch(app: &tauri::AppHandle) -> Result<std::p
         Err("OpenRetro could not prepare its bundled RetroArch runtime.".into())
     }
 }
-#[cfg(windows)]
 fn emit_install_progress(app: &tauri::AppHandle, id: &str, name: &str, progress: u8, stage: &str) {
     let _ = app.emit(
         "emulator-install-progress",
@@ -387,7 +382,6 @@ fn managed_pcsx2_path() -> Option<std::path::PathBuf> {
                 })
         })
 }
-#[cfg(windows)]
 fn register_retroarch(app: &tauri::AppHandle, executable: std::path::PathBuf) -> Result<()> {
     let emulator = Emulator {
         id: "openretro-retroarch".into(),
@@ -459,7 +453,6 @@ pub fn sync_runtime_platforms(db: &Database) -> Result<()> {
 /// Installs, updates and registers the bundled runtime when OpenRetro starts,
 /// so every console works without visiting Emulators. A registered runtime
 /// keeps the defaults its player chose.
-#[cfg(windows)]
 pub fn ensure_runtime(app: &tauri::AppHandle) -> Result<()> {
     let executable = install_bundled_retroarch(app)?;
     let registered = {
