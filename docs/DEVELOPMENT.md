@@ -357,6 +357,16 @@ The Linux runtime is started with `--config` on its own `retroarch.cfg`, and
 keeps saves and states in `saves/` and `states/` beside it, like the portable
 Windows build.
 
+Also on Linux: PS3 games install the pinned RPCS3 AppImage (extracted once,
+with `XDG_CONFIG_HOME` pointing at OpenRetro's data folder); phone play and
+Party stream the runtime's frames and sound from `/dev/shm` (runtime patch
+0011); account and RetroAchievements sessions are kept in the Secret Service
+(GNOME Keyring, KWallet); "start with the system" writes an XDG autostart
+entry; Discord presence uses its Unix socket. Still Windows-only: the
+launcher screen capture between games, PS3 sound on phones, Party seats for
+PS3/Switch emulators (virtual pads), Tailscale invitations and the
+winget-based installers for external emulators.
+
 ## LaunchBox catalog
 
 The desktop app downloads the public [LaunchBox Games Database](https://gamesdb.launchbox-app.com/) dump on first launch and builds a local SQLite index for the 16 supported consoles. No API key or account is needed. Open **Catálogo** to follow download/indexing progress; failed downloads can be retried there. An existing index stays usable during its weekly background refresh.

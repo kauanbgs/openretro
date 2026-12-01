@@ -84,6 +84,8 @@ pub fn run() {
                 });
             }
             downloads::finish_interrupted(app.handle());
+            #[cfg(target_os = "linux")]
+            remote_play::shared_memory::forget_stale();
             log::info!(
                 "OpenRetro initialized; network downloads: {}",
                 downloads::NETWORK_DOWNLOADS_ENABLED

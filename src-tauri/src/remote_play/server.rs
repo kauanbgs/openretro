@@ -57,7 +57,7 @@ struct Shared {
     encoder: Mutex<Option<(u64, mpsc::UnboundedSender<String>)>>,
     /// Phones that asked for WebRTC video, by connection.
     rtc_phones: Mutex<HashMap<u64, RtcPhone>>,
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     media: Mutex<Option<Media>>,
 }
 
@@ -106,10 +106,13 @@ impl Shared {
     }
 }
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 #[allow(dead_code)] // Held for their Drop, which stops each capture.
 struct Media {
     shared: super::frames::SharedFrames,
+    /// The launcher's own screen, between games and for emulators that share
+    /// no frames. Windows only for now.
+    #[cfg(windows)]
     screen: Option<super::capture::VideoCapture>,
     sound: super::audio::AudioCapture,
 }
@@ -180,7 +183,7 @@ pub async fn start(app: tauri::AppHandle, address: &str) -> Result<Running> {
         party_devices: Mutex::new(0),
         encoder: Mutex::new(None),
         rtc_phones: Mutex::new(HashMap::new()),
-        #[cfg(windows)]
+        #[cfg(any(windows, target_os = "linux"))]
         media: Mutex::new(None),
     });
     let router = Router::new()
@@ -593,18 +596,32 @@ async fn encoder_session(shared: Arc<Shared>, mut socket: WebSocket) {
 }
 
 /// Starts capture for the first phone and stops it after the last one leaves.
-#[cfg_attr(not(windows), allow(unused_variables))]
+#[cfg_attr(not(any(windows, target_os = "linux")), allow(unused_variables))]
 fn connected(shared: &Shared, joined: bool) {
     let before = if joined {
         shared.devices.fetch_add(1, Ordering::AcqRel)
     } else {
         shared.devices.fetch_sub(1, Ordering::AcqRel)
     };
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     {
         let Ok(mut media) = shared.media.lock() else {
             return;
         };
+        #[cfg(target_os = "linux")]
+        if joined && before == 0 {
+            *media = Some(Media {
+                shared: super::frames::SharedFrames::start(
+                    shared.app.clone(),
+                    shared.video.clone(),
+                    Arc::new(std::sync::atomic::AtomicU64::new(0)),
+                ),
+                sound: super::audio::AudioCapture::start(shared.app.clone(), shared.audio.clone()),
+            });
+        } else if !joined && before == 1 {
+            *media = None;
+        }
+        #[cfg(windows)]
         if joined && before == 0 {
             let hwnd = shared
                 .app

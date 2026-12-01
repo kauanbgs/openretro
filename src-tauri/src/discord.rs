@@ -213,7 +213,28 @@ mod ipc {
         Err(std::io::ErrorKind::NotFound.into())
     }
 
-    #[cfg(not(windows))]
+    /// Discord's socket on Linux, in the runtime folder; Flatpak and Snap
+    /// builds keep it in their own subfolder.
+    #[cfg(unix)]
+    pub fn connect(client: &str) -> std::io::Result<Connection> {
+        let base = ["XDG_RUNTIME_DIR", "TMPDIR", "TMP", "TEMP"]
+            .iter()
+            .find_map(|name| std::env::var_os(name))
+            .map_or_else(|| std::path::PathBuf::from("/tmp"), std::path::PathBuf::from);
+        for folder in ["", "app/com.discordapp.Discord", "snap.discord"] {
+            for index in 0..10 {
+                let path = base.join(folder).join(format!("discord-ipc-{index}"));
+                if let Ok(socket) = std::os::unix::net::UnixStream::connect(&path) {
+                    let _ = socket.set_read_timeout(Some(std::time::Duration::from_secs(5)));
+                    if let Ok(connection) = handshake(Box::new(socket), client) {
+                        return Ok(connection);
+                    }
+                }
+            }
+        }
+        Err(std::io::ErrorKind::NotFound.into())
+    }
+    #[cfg(not(any(windows, unix)))]
     pub fn connect(_client: &str) -> std::io::Result<Connection> {
         Err(std::io::ErrorKind::Unsupported.into())
     }

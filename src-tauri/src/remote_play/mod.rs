@@ -10,14 +10,19 @@ use serde::Serialize;
 use std::sync::Mutex;
 use tauri::{Emitter, Manager};
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 mod audio;
 #[cfg(windows)]
 mod capture;
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 mod frames;
 #[cfg(windows)]
 mod process_audio;
+#[cfg(target_os = "linux")]
+#[path = "process_audio_linux.rs"]
+mod process_audio;
+#[cfg(any(windows, target_os = "linux"))]
+pub(crate) mod shared_memory;
 #[cfg(windows)]
 pub mod xinput;
 #[cfg(windows)]
