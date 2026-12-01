@@ -14,6 +14,9 @@ use tauri::{Emitter, Manager};
 mod audio;
 #[cfg(windows)]
 mod capture;
+#[cfg(target_os = "linux")]
+#[path = "capture_x11.rs"]
+mod capture;
 #[cfg(any(windows, target_os = "linux"))]
 mod frames;
 #[cfg(windows)]

@@ -395,3 +395,27 @@ pub fn apply_view(window: isize, view: ScreenView) -> Result<()> {
     display.flush();
     Ok(())
 }
+
+/// A copy of what `window` shows (children included), as B, G, R, X bytes
+/// with `width * 4` per row. The window must be on screen or redirected by a
+/// compositor; a covered part reads as whatever covers it.
+pub fn capture(window: isize, buffer: &mut Vec<u8>) -> Option<(u32, u32)> {
+    use x11rb::protocol::xproto::ImageFormat;
+    let display = display()?;
+    let window = window as Window;
+    let (width, height) = display.size(window)?;
+    let reply = display
+        .connection
+        .get_image(ImageFormat::Z_PIXMAP, window, 0, 0, width, height, !0)
+        .ok()?
+        .reply()
+        .ok()?;
+    // 24- and 32-bit visuals both store 32 bits per pixel.
+    let expected = usize::from(width) * usize::from(height) * 4;
+    if reply.data.len() < expected || !matches!(reply.depth, 24 | 32) {
+        return None;
+    }
+    buffer.clear();
+    buffer.extend_from_slice(&reply.data[..expected]);
+    Some((u32::from(width), u32::from(height)))
+}

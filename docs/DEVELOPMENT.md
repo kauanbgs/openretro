@@ -362,8 +362,9 @@ with `XDG_CONFIG_HOME` pointing at OpenRetro's data folder); phone play and
 Party stream the runtime's frames and sound from `/dev/shm` (runtime patch
 0011); account and RetroAchievements sessions are kept in the Secret Service
 (GNOME Keyring, KWallet); "start with the system" writes an XDG autostart
-entry; Discord presence uses its Unix socket. Still Windows-only: the
-launcher screen capture between games, PS3 sound on phones, Party seats for
+entry; Discord presence uses its Unix socket; between games and for RPCS3,
+phones see OpenRetro's window copied through X11. Still Windows-only: PS3
+sound on phones, Party seats for
 PS3/Switch emulators (virtual pads), Tailscale invitations and the
 winget-based installers for external emulators.
 

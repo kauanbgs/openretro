@@ -111,9 +111,11 @@ impl Shared {
 struct Media {
     shared: super::frames::SharedFrames,
     /// The launcher's own screen, between games and for emulators that share
-    /// no frames. Windows only for now.
+    /// no frames.
     #[cfg(windows)]
     screen: Option<super::capture::VideoCapture>,
+    #[cfg(target_os = "linux")]
+    screen: super::capture::VideoCapture,
     sound: super::audio::AudioCapture,
 }
 
@@ -610,11 +612,17 @@ fn connected(shared: &Shared, joined: bool) {
         };
         #[cfg(target_os = "linux")]
         if joined && before == 0 {
+            let last_shared = Arc::new(std::sync::atomic::AtomicU64::new(0));
             *media = Some(Media {
+                screen: super::capture::VideoCapture::start(
+                    shared.app.clone(),
+                    shared.video.clone(),
+                    last_shared.clone(),
+                ),
                 shared: super::frames::SharedFrames::start(
                     shared.app.clone(),
                     shared.video.clone(),
-                    Arc::new(std::sync::atomic::AtomicU64::new(0)),
+                    last_shared,
                 ),
                 sound: super::audio::AudioCapture::start(shared.app.clone(), shared.audio.clone()),
             });

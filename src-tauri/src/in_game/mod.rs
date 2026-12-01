@@ -430,6 +430,19 @@ pub fn resize_view(app: &tauri::AppHandle) {
     let _ = app;
 }
 
+/// What OpenRetro's window, or the game inside it, shows right now, for phone
+/// play's screen capture. None while another window has the keyboard: the
+/// copy would show whatever covers OpenRetro.
+#[cfg(target_os = "linux")]
+pub(crate) fn capture_screen(app: &tauri::AppHandle, buffer: &mut Vec<u8>) -> Option<(u32, u32)> {
+    let main = host::main_window_id(app)?;
+    if !host::keyboard_owner().is_some_and(|owner| host::within(owner, main)) {
+        return None;
+    }
+    let shown = embedded_window(app).unwrap_or(main as isize);
+    host::capture(shown, buffer)
+}
+
 /// The running runtime's process id, once it has started.
 pub fn runtime_pid(app: &tauri::AppHandle) -> Option<u32> {
     let pid = app.state::<InGameService>().0.lock().ok()?.as_ref()?.pid;
