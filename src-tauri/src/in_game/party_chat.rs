@@ -45,7 +45,15 @@ fn set_shown(window: &tauri::WebviewWindow, shown: bool) -> Result<()> {
     }
     #[cfg(not(windows))]
     {
-        if shown { window.show() } else { window.hide() }.map_err(error)
+        if !shown {
+            return window.hide().map_err(error);
+        }
+        window.show().map_err(error)?;
+        // GTK can only make a shown window click-through (see setup).
+        if !COMPOSING.load(Ordering::Relaxed) {
+            window.set_ignore_cursor_events(true).map_err(error)?;
+        }
+        Ok(())
     }
 }
 
@@ -128,6 +136,9 @@ pub fn setup(app: &tauri::AppHandle) -> tauri::Result<()> {
     )
     .focusable(false)
     .build()?;
+    // On Linux the hidden window has no GDK window yet and tao panics making it
+    // click-through; set_shown does it there once the window is shown.
+    #[cfg(windows)]
     window.set_ignore_cursor_events(true)?;
     window.on_window_event(|event| {
         if let tauri::WindowEvent::CloseRequested { api, .. } = event {
