@@ -201,35 +201,9 @@ pub fn prepare(app: &tauri::AppHandle) -> Result<PathBuf> {
 fn install_build(archive: &Path, directory: &Path) -> std::result::Result<(), String> {
     sevenz_rust2::decompress_file(archive, directory).map_err(|e| e.to_string())
 }
-/// Unpacks the verified AppImage into `app` with its own extractor.
 #[cfg(not(windows))]
 fn install_build(archive: &Path, directory: &Path) -> std::result::Result<(), String> {
-    use std::os::unix::fs::PermissionsExt;
-    std::fs::set_permissions(archive, std::fs::Permissions::from_mode(0o755))
-        .map_err(|e| e.to_string())?;
-    // The classic runtime unpacks into squashfs-root; uruntime (DwarFS
-    // images) may use AppDir.
-    let outputs = ["squashfs-root", "AppDir"].map(|name| directory.join(name));
-    for output in &outputs {
-        let _ = std::fs::remove_dir_all(output);
-    }
-    let status = Command::new(archive)
-        .arg("--appimage-extract")
-        .current_dir(directory)
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .status()
-        .map_err(|e| e.to_string())?;
-    let staging = outputs.iter().find(|output| output.join("AppRun").is_file()).cloned();
-    let Some(staging) = staging.filter(|_| status.success()) else {
-        for output in &outputs {
-            let _ = std::fs::remove_dir_all(output);
-        }
-        return Err(format!("the AppImage did not unpack ({status})"));
-    };
-    let app = directory.join("app");
-    let _ = std::fs::remove_dir_all(&app);
-    std::fs::rename(&staging, &app).map_err(|e| e.to_string())
+    super::appimage::extract(archive, directory).map(|_| ())
 }
 
 /// Linux has no lock to recover: RPCS3 only refuses to start twice. Refuse
