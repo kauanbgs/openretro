@@ -347,11 +347,15 @@ npm run bundle:linux
 
 On Linux the runtime installs and registers itself at startup and downloads
 each console's core from the libretro buildbot on first play, as on Windows.
-The game opens fullscreen in the runtime's own window instead of inside
-OpenRetro's window, so OpenRetro's in-game menu (F1) is not available yet:
-**Esc**, or **L1+R1+Start+Select** on a controller, ends the game and saves
-the automatic state; F2/F4 save and load the current slot. PS3, PCSX2
-standalone, phone play and Party controller relays remain Windows-only.
+OpenRetro runs on X11 (through XWayland on Wayland desktops; set
+`GDK_BACKEND` to override) so the game's X11 window can become a child of
+OpenRetro's fullscreen window, as the runtime's HWND does on Windows
+(`src-tauri/src/in_game/host_x11.rs`). F1, or a controller's Guide or
+Share+Options, opens OpenRetro's in-game menu (`in_game/controller_linux.rs`
+reads the keyboard through X11 and controllers through the runtime's SDL2).
+The Linux runtime is started with `--config` on its own `retroarch.cfg`, and
+keeps saves and states in `saves/` and `states/` beside it, like the portable
+Windows build.
 
 ## LaunchBox catalog
 

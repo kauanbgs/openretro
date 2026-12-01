@@ -1,7 +1,14 @@
 //! Reuse the managed runtime's SDL2; no second controller library is downloaded.
 //! SDL's background HID support exposes the DS4 Guide button that WinMM can omit.
-use std::{ffi::c_void, os::windows::ffi::OsStrExt, path::Path};
+use std::{ffi::c_void, path::Path};
 
+/// The runtime's SDL2 library, relative to the runtime executable's folder.
+#[cfg(windows)]
+pub const RUNTIME_LIBRARY: &str = "SDL2.dll";
+#[cfg(not(windows))]
+pub const RUNTIME_LIBRARY: &str = "lib/libSDL2-2.0.so.0";
+
+#[cfg(windows)]
 #[link(name = "kernel32")]
 extern "system" {
     fn LoadLibraryExW(path: *const u16, file: *mut c_void, flags: u32) -> *mut c_void;
@@ -9,10 +16,49 @@ extern "system" {
     fn FreeLibrary(module: *mut c_void) -> i32;
 }
 struct Library(*mut c_void);
+// SDL is only called from the in-game loop's thread; the handle itself is plain data.
+unsafe impl Send for Library {}
+impl Library {
+    /// Loads only this absolute library and its own dependencies.
+    fn open(path: &Path) -> Option<Self> {
+        #[cfg(windows)]
+        let module = {
+            use std::os::windows::ffi::OsStrExt;
+            let path: Vec<u16> = path.as_os_str().encode_wide().chain(Some(0)).collect();
+            unsafe { LoadLibraryExW(path.as_ptr(), std::ptr::null_mut(), 0x1100) }
+        };
+        #[cfg(not(windows))]
+        let module = {
+            use std::os::unix::ffi::OsStrExt;
+            let path = std::ffi::CString::new(path.as_os_str().as_bytes()).ok()?;
+            unsafe { libc::dlopen(path.as_ptr(), libc::RTLD_NOW | libc::RTLD_LOCAL) }
+        };
+        (!module.is_null()).then_some(Self(module))
+    }
+    /// The address of a NUL-terminated symbol name, or null.
+    fn symbol(&self, name: &[u8]) -> *mut c_void {
+        lookup(self.0, name)
+    }
+}
+fn lookup(module: *mut c_void, name: &[u8]) -> *mut c_void {
+    #[cfg(windows)]
+    unsafe {
+        GetProcAddress(module, name.as_ptr())
+    }
+    #[cfg(not(windows))]
+    unsafe {
+        libc::dlsym(module, name.as_ptr().cast())
+    }
+}
 impl Drop for Library {
     fn drop(&mut self) {
+        #[cfg(windows)]
         unsafe {
             FreeLibrary(self.0);
+        }
+        #[cfg(not(windows))]
+        unsafe {
+            libc::dlclose(self.0);
         }
     }
 }
@@ -34,17 +80,12 @@ impl Sdl {
         if !path.is_absolute() || !path.is_file() {
             return None;
         }
-        let path: Vec<u16> = path.as_os_str().encode_wide().chain(Some(0)).collect();
+        let library = Library::open(path)?;
+        let module = library.0;
         unsafe {
-            // Resolve only this absolute runtime DLL and its directory/system dependencies.
-            let module = LoadLibraryExW(path.as_ptr(), std::ptr::null_mut(), 0x1100);
-            if module.is_null() {
-                return None;
-            }
-            let library = Library(module);
             macro_rules! symbol {
                 ($name:literal, $ty:ty) => {{
-                    let address = GetProcAddress(module, concat!($name, "\0").as_ptr());
+                    let address = lookup(module, concat!($name, "\0").as_bytes());
                     if address.is_null() {
                         return None;
                     }
@@ -124,8 +165,8 @@ impl Sdl {
     /// controller, in SDL's order.
     pub fn controller_types(&self) -> Vec<(i32, String)> {
         unsafe {
-            let kind = GetProcAddress(self._library.0, c"SDL_GameControllerTypeForIndex".as_ptr().cast());
-            let name = GetProcAddress(self._library.0, c"SDL_GameControllerNameForIndex".as_ptr().cast());
+            let kind = self._library.symbol(c"SDL_GameControllerTypeForIndex".to_bytes_with_nul());
+            let name = self._library.symbol(c"SDL_GameControllerNameForIndex".to_bytes_with_nul());
             if kind.is_null() || name.is_null() {
                 return Vec::new();
             }
@@ -151,7 +192,7 @@ impl Sdl {
         #[repr(C)]
         struct Guid([u8; 16]);
         unsafe {
-            let guid = GetProcAddress(self._library.0, c"SDL_JoystickGetDeviceGUID".as_ptr().cast());
+            let guid = self._library.symbol(c"SDL_JoystickGetDeviceGUID".to_bytes_with_nul());
             if guid.is_null() {
                 return Vec::new();
             }

@@ -50,6 +50,15 @@ sevenz-rust2 = { version = "0.24.1", default-features = false, features = ["util
 # Tests build 7z packages to read patches back from.
 sevenz-rust2 = { version = "0.24.1", default-features = false, features = ["util", "compress"] }
 
+[target.'cfg(target_os = "linux")'.dependencies]
+# The runtime's game window lives inside OpenRetro's X11 window; a separate
+# connection keeps X errors (a window already gone) out of GTK's handler.
+x11rb = { version = "0.13", features = ["shape"] }
+raw-window-handle = "0.6"
+# Loads the runtime's SDL2 for background controller input, and maps the
+# runtime's shared frames and audio for phone play.
+libc = "0.2"
+
 [target.'cfg(windows)'.dependencies]
 # Phone play: screen capture. Audio comes directly from the managed game runtime.
 windows-capture = "2"

@@ -130,6 +130,15 @@ mkdir -p "$OUTPUT_ROOT/licenses" "$OUTPUT_ROOT/autoconfig/sdl2" "$OUTPUT_ROOT/li
 echo > "$OUTPUT_ROOT/.gitkeep"
 cp "$SOURCE_DIR/retroarch" "$OUTPUT_ROOT/retroarch"
 cp "$SCRIPT_DIR/retroarch.cfg" "$OUTPUT_ROOT/retroarch.cfg"
+# Windows builds are portable: saves and states default to folders beside the
+# executable. Linux RetroArch would use ~/.config/retroarch, shared with a
+# RetroArch the player installed, so point them at the runtime's folder (":"
+# is RetroArch's application directory). OpenRetro passes this file with
+# --config.
+cat >> "$OUTPUT_ROOT/retroarch.cfg" <<'EOF_CFG'
+savefile_directory = ":/saves"
+savestate_directory = ":/states"
+EOF_CFG
 cp "$SOURCE_DIR/COPYING" "$OUTPUT_ROOT/licenses/RetroArch-GPL-3.0.txt"
 cp -R "$AUTOCONFIG_DIR/sdl2/." "$OUTPUT_ROOT/autoconfig/sdl2/"
 if [[ -f "$AUTOCONFIG_DIR/COPYING" ]]; then
@@ -178,6 +187,9 @@ for feature in "Command interface support: yes" "SDL2 input/audio/video drivers:
 done
 
 binary_sha="$(sha256sum "$OUTPUT_ROOT/retroarch" | awk '{print $1}')"
+# A changed base config must reach installed runtimes too: OpenRetro copies
+# the runtime again whenever this manifest differs.
+config_sha="$(sha256sum "$OUTPUT_ROOT/retroarch.cfg" | awk '{print $1}')"
 cat > "$OUTPUT_ROOT/runtime-manifest.json" <<EOF
 {
   "kind": "openretro-minimal",
@@ -188,7 +200,8 @@ cat > "$OUTPUT_ROOT/runtime-manifest.json" <<EOF
   "target": "linux-$ARCH",
   "menuIncluded": false,
   "coresIncluded": false,
-  "retroarchSha256": "$binary_sha"
+  "retroarchSha256": "$binary_sha",
+  "configSha256": "$config_sha"
 }
 EOF
 

@@ -89,7 +89,7 @@ The file fingerprint was independently checked as `e2c6c891837226d98f911eb1d735f
 - Actual controller input, emulator save/load/capture commands, overlay focus over a running game, and Steam behavior still require a physical gameplay check. Steam preferences were not changed automatically. PCSX2/custom emulators do not use this overlay yet.
 
 - A real game/emulator session has not been exercised on this machine.
-- Production installer packaging, macOS support and remote CI execution have not been verified. On Linux, the AppImage starts, installs the bundled runtime and registers it for every classic console (Xvfb, Ubuntu 24.04); a real game session on Linux has not been verified.
+- Production installer packaging, macOS support and remote CI execution have not been verified. On Linux, the AppImage starts, installs the bundled runtime and registers it for every classic console (Xvfb, Ubuntu 24.04); a real NES session (Ubuntu's Nestopia core standing in for the buildbot download, a homebrew ROM) played inside the OpenRetro window with F1 menu, save state with thumbnail, keyboard input and quit.
 - Automatic token renewal and one-time 401 recovery are implemented; natural token expiry was not awaited during live validation.
 
 Browser imports remain isolated in localStorage; desktop library data and catalog caching use SQLite.
