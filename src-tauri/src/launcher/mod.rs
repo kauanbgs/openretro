@@ -270,8 +270,17 @@ pub async fn launch_game(
  let executable=filesystem::executable(&emulator.executable_path)?;
  // A Party or phone play running when a PS3 game starts seats its players as
  // J2-J4 (a phone can also be J1); RPCS3 reads its controllers only at boot.
- #[cfg(windows)]
+ #[cfg(any(windows, target_os = "linux"))]
  let phones=crate::remote_play::running(&app);
+ // Linux: phones and Party guests play hosted emulators on uinput pads. A
+ // Switch emulator's config looks for them, so they exist before it is set
+ // up; RPCS3's are made after it lists the PC's own controllers.
+ #[cfg(target_os = "linux")]
+ let remote_players=hosted && (phones || crate::in_game::party_input(&app));
+ #[cfg(target_os = "linux")]
+ let party_pads_or_warn=|| match crate::remote_play::xinput::PartyPads::create() { Ok(pads)=>Some(pads), Err(message)=>{ log::warn!("Party pads unavailable: {message}"); None } };
+ #[cfg(target_os = "linux")]
+ let mut party_pads=if switch && remote_players { party_pads_or_warn() } else { None };
  #[cfg(windows)]
  let party_pads=if hosted && (phones || crate::in_game::party_input(&app)) { Some(crate::remote_play::xinput::PartyPads::create()?) } else { None };
  // Party players reach an SDL or XInput emulator as XInput pads 2 to 4.
@@ -359,10 +368,14 @@ pub async fn launch_game(
     #[cfg(windows)]
     { rpcs3::launch_args(executable.parent().ok_or("Invalid RPCS3 directory.")?, sdl_library.as_deref(), &game_path, party_pads.is_some(), phones)? }
     #[cfg(target_os = "linux")]
-    { rpcs3::launch_args(&rpcs3::directory(&app)?, sdl_library.as_deref(), &game_path, false, false)? }
+    { rpcs3::launch_args(&rpcs3::directory(&app)?, sdl_library.as_deref(), &game_path, remote_players, phones)? }
     #[cfg(not(any(windows, target_os = "linux")))]
     { let _=&sdl_library; unreachable!() }
  } else { entry.item.runtime_args.iter().map(|a|a.replace("{game}",&game_path.to_string_lossy()).replace("{bios}",&bios.as_ref().map(|p|p.to_string_lossy().into_owned()).unwrap_or_default())).collect() };
+ #[cfg(target_os = "linux")]
+ if ps3 && remote_players { party_pads=party_pads_or_warn(); }
+ #[cfg(target_os = "linux")]
+ let _party_pads=party_pads;
  if !managed_retroarch && !ps3 && !entry.item.runtime_args.iter().any(|a|a.contains("{game}")) {
     // yuzu and its forks open their game list first unless told to boot the game.
     if switch && yuzu_family(&executable) { args.push("-g".into()); }

@@ -716,21 +716,40 @@ pub fn input_config(controllers: &[(i32, String)], remote: bool, phones: bool) -
             if handler == "XInput" { "A" } else { "South" },
         ));
     }
+    let phone_first = phones_take_first(controllers, phones);
     if config.is_empty() {
-        config.push_str(if phones_take_first(controllers, phones) {
-            "Player 1 Input:\n  Handler: XInput\n  Device: \"XInput Pad #1\"\n  Config:\n    Cross: A\n"
+        if phone_first {
+            config.push_str(&remote_pad(1, 1, controllers));
         } else {
-            "Player 1 Input:\n  Handler: Keyboard\n  Device: Keyboard\n"
-        });
+            config.push_str("Player 1 Input:\n  Handler: Keyboard\n  Device: Keyboard\n");
+        }
     }
     if remote {
         for player in 2..=4 {
-            config.push_str(&format!(
-                "Player {player} Input:\n  Handler: XInput\n  Device: \"XInput Pad #{player}\"\n  Config:\n    Cross: A\n"
-            ));
+            config.push_str(&remote_pad(player, player - usize::from(!phone_first), controllers));
         }
     }
     config
+}
+
+/// The guest's pad for `player`. Windows: OpenRetro's XInput shim pad of the
+/// same number. Linux: the `index`-th uinput pad (`remote_play::xinput`),
+/// which SDL names like a wired Xbox 360 controller, after the PC's own ones.
+fn remote_pad(player: usize, index: usize, controllers: &[(i32, String)]) -> String {
+    #[cfg(windows)]
+    {
+        let _ = (index, controllers);
+        format!("Player {player} Input:\n  Handler: XInput\n  Device: \"XInput Pad #{player}\"\n  Config:\n    Cross: A\n")
+    }
+    #[cfg(not(windows))]
+    {
+        let name = crate::remote_play::xinput::SDL_NAME;
+        let before = controllers.iter().filter(|(_, other)| other == name).count();
+        format!(
+            "Player {player} Input:\n  Handler: SDL\n  Device: \"{name} {}\"\n  Config:\n    Cross: South\n",
+            before + index
+        )
+    }
 }
 
 /// Update a scalar in one YAML section without replacing the user's other
@@ -834,7 +853,6 @@ pub fn launch_args(
         .and_then(crate::in_game::sdl::Sdl::load)
         .map(|sdl| sdl.controller_types())
         .unwrap_or_default();
-    #[cfg(windows)]
     crate::remote_play::xinput::set_pc_first(remote && !phones_take_first(&controllers, phones));
     let inputs = directory.join("config/input_configs/global");
     std::fs::create_dir_all(&inputs).map_err(error)?;
@@ -1002,6 +1020,29 @@ mod tests {
         assert_eq!(
             input_config(&[], false, false),
             "Player 1 Input:\n  Handler: Keyboard\n  Device: Keyboard\n"
+        );
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn linux_guests_play_on_uinput_pads_after_the_pcs_own() {
+        let pad = |player: usize, number: usize| {
+            format!("Player {player} Input:\n  Handler: SDL\n  Device: \"Xbox 360 Controller {number}\"\n  Config:\n    Cross: South\n")
+        };
+        // A PC Xbox pad keeps player 1; guests' pads come after it.
+        assert_eq!(
+            input_config(&[(1, "Xbox 360 Controller".into())], true, false),
+            format!("{}{}{}{}", pad(1, 1), pad(2, 2), pad(3, 3), pad(4, 4))
+        );
+        // Phones and no controller: a phone can be player 1.
+        assert_eq!(
+            input_config(&[], true, true),
+            format!("{}{}{}{}", pad(1, 1), pad(2, 2), pad(3, 3), pad(4, 4))
+        );
+        // Keyboard on the PC: guests' pads are the first three.
+        assert_eq!(
+            input_config(&[], true, false),
+            format!("Player 1 Input:\n  Handler: Keyboard\n  Device: Keyboard\n{}{}{}", pad(2, 1), pad(3, 2), pad(4, 3))
         );
     }
 

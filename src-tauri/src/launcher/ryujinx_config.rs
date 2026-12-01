@@ -8,8 +8,12 @@ use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 
 /// SDL's guid for the virtual Xbox 360 pad (vendor 045e, product 028e), as
-/// Ryujinx writes it.
+/// Ryujinx writes it: ViGEmBus's through XInput on Windows, OpenRetro's
+/// uinput pad (`remote_play::xinput`) on Linux.
+#[cfg(not(target_os = "linux"))]
 const VIRTUAL_PAD: &str = "00000003-045e-0000-8e02-000000007801";
+#[cfg(target_os = "linux")]
+const VIRTUAL_PAD: &str = "00000003-045e-0000-8e02-000010010000";
 
 /// Where Ryujinx keeps its settings and games: a `portable` folder next to it,
 /// or the `data` folder beside the emulator's that a package points it to.
@@ -57,7 +61,6 @@ fn pad(player: u8, id: &str) -> Value {
 }
 
 /// An SDL GUID as Ryujinx writes it: a .NET Guid, whose first three fields are little-endian.
-#[cfg_attr(not(windows), allow(dead_code))]
 fn guid_text(bytes: [u8; 16]) -> String {
     let [a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p] = bytes;
     format!("{d:02x}{c:02x}{b:02x}{a:02x}-{f:02x}{e:02x}-{h:02x}{g:02x}-{i:02x}{j:02x}-{k:02x}{l:02x}{m:02x}{n:02x}{o:02x}{p:02x}")
@@ -196,8 +199,10 @@ mod tests {
 
     #[test]
     fn guids_are_written_the_way_ryujinx_reads_them() {
-        let virtual_pad = [0x03, 0, 0, 0, 0x5e, 0x04, 0, 0, 0x8e, 0x02, 0, 0, 0, 0, 0x78, 0x01];
-        assert_eq!(guid_text(virtual_pad), VIRTUAL_PAD);
+        let windows = [0x03, 0, 0, 0, 0x5e, 0x04, 0, 0, 0x8e, 0x02, 0, 0, 0, 0, 0x78, 0x01];
+        assert_eq!(guid_text(windows), "00000003-045e-0000-8e02-000000007801");
+        #[cfg(target_os = "linux")]
+        assert_eq!(guid_text(crate::remote_play::xinput::SDL_GUID), VIRTUAL_PAD);
     }
 
     #[test]

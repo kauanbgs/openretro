@@ -28,6 +28,10 @@ mod process_audio;
 pub(crate) mod shared_memory;
 #[cfg(windows)]
 pub mod xinput;
+/// Linux's Party pads (uinput) stand in for the XInput shim and ViGEmBus.
+#[cfg(target_os = "linux")]
+#[path = "uinput.rs"]
+pub mod xinput;
 #[cfg(windows)]
 pub(crate) mod vigem;
 mod api;

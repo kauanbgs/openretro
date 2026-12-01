@@ -124,7 +124,7 @@ impl Relay {
             state
         };
         self.apply(state);
-        #[cfg(windows)]
+        #[cfg(any(windows, target_os = "linux"))]
         if self.has_pads() {
             super::xinput::set(self.player, Some(state));
             self.plugged = true;
@@ -157,20 +157,20 @@ impl Relay {
     /// so the PC's own controller keeps player 1.
     pub fn release(&mut self) {
         self.apply(PadState::default());
-        #[cfg(windows)]
+        #[cfg(any(windows, target_os = "linux"))]
         if self.plugged {
             super::xinput::set(self.player, Some(PadState::default()));
         }
     }
 
     /// Only the real runtime's relay owns PS3 pads; tests aim at their own port.
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     fn has_pads(&self) -> bool {
         self.base_port == REMOTE_PAD_BASE_PORT
     }
 
     fn unplug(&mut self) {
-        #[cfg(windows)]
+        #[cfg(any(windows, target_os = "linux"))]
         if self.plugged {
             super::xinput::set(self.player, None);
             self.plugged = false;
