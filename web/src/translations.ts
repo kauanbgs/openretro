@@ -1,7 +1,7 @@
 /** English source text → Portuguese and Spanish. */
 export const pt: Record<string, string> = {
   Demo: "Demo",
-  "Try the demo": "Experimente a demo",
+  "Play in your browser, no account": "Jogue no navegador, sem conta",
   Other: "Outros",
   "Install OpenRetro": "Instale o OpenRetro",
   "One small installer. Updates arrive on their own.":
@@ -155,7 +155,7 @@ export const pt: Record<string, string> = {
 };
 export const es: Record<string, string> = {
   Demo: "Demo",
-  "Try the demo": "Prueba la demo",
+  "Play in your browser, no account": "Juega en el navegador, sin cuenta",
   Other: "Otras",
   "Install OpenRetro": "Instala OpenRetro",
   "One small installer. Updates arrive on their own.":

@@ -1,7 +1,7 @@
-// The web build's welcome on the first visit: a wide window with a stage that
-// changes per step (the app's pixel night, a fan of cartridges, a controller
-// with the real keys, a friends list) and a quiet text column beside it.
-// "Como jogar" in the status bar opens it again.
+// The web build's tour: a wide window with a stage that changes per step (the
+// app's pixel night, a fan of cartridges, a controller with the real keys, a
+// friends list) and a quiet text column beside it. "Como jogar" in the status
+// bar opens it.
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { BrandMark } from "../../components/Brand";
@@ -11,16 +11,7 @@ import { AccountAvatar } from "../social/accountAvatars";
 import { platformById } from "../../db/platforms";
 import type { LibraryGame } from "../../types";
 import { t } from "../../i18n";
-import { WEB_ONBOARDING_KEY } from "../../services/webPlay";
 import "./WebOnboarding.css";
-
-const markSeen = () => {
-  try {
-    localStorage.setItem(WEB_ONBOARDING_KEY, "1");
-  } catch {
-    /* Private mode: it shows again next time, which is harmless. */
-  }
-};
 
 interface Step {
   stage: ReactNode;
@@ -47,7 +38,6 @@ export function WebOnboarding({
     .map((id) => platformById(id)?.shortName ?? id)
     .join(", ");
   const finish = (signIn: boolean) => {
-    markSeen();
     onClose();
     if (signIn) onSignIn();
   };
@@ -100,7 +90,7 @@ export function WebOnboarding({
       ),
       heading: t("Seus clássicos, direto no navegador"),
       text: t(
-        "Esta é a versão web do OpenRetro, com a mesma cara do aplicativo. Não precisa instalar nada: escolha um jogo e aperte Jogar.",
+        "Esta é a versão web do OpenRetro, com a mesma cara do aplicativo. Não precisa instalar nada nem criar conta: escolha um jogo e aperte Jogar.",
       ),
     },
     {
@@ -138,13 +128,13 @@ export function WebOnboarding({
           <FriendsPreview games={library.map((x) => x.game.title)} />
         </div>
       ),
-      heading: signedIn ? t("Tudo pronto para jogar") : t("Entre para jogar"),
+      heading: signedIn ? t("Tudo pronto para jogar") : t("Melhor com amigos"),
       text: signedIn
         ? t(
             "Você já está na sua conta. Seus amigos veem quando você joga, aqui ou no aplicativo, e podem mandar mensagem.",
           )
         : t(
-            "Jogar no navegador pede uma conta, a mesma do aplicativo. Não tem senha: você recebe um código no e-mail. Com ela você vê o que seus amigos estão jogando e conversa com eles.",
+            "Para jogar não precisa de conta. Se quiser, crie uma, a mesma do aplicativo e sem senha: você recebe um código no e-mail. Com ela você vê o que seus amigos estão jogando e conversa com eles.",
           ),
     },
   ];
@@ -227,15 +217,15 @@ export function WebOnboarding({
               </button>
             ) : (
               <div className="ob-final">
-                <button className="ob-back" onClick={() => finish(false)}>
-                  {t("Agora não")}
+                <button className="ob-back" onClick={() => finish(true)}>
+                  {t("Criar conta ou entrar")}
                 </button>
                 <button
                   className="button primary ob-next"
-                  onClick={() => finish(true)}
+                  onClick={() => finish(false)}
                   autoFocus
                 >
-                  {t("Criar conta ou entrar")}
+                  {t("Começar a jogar")}
                 </button>
               </div>
             )}

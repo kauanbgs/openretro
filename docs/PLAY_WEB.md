@@ -12,10 +12,11 @@ npm run build:play   # gera dist-play/, que funciona em qualquer pasta de um sit
 
 O build do site (`npm run build:web`) já inclui a versão web em `/play/`
 (`web/scripts/build-play.mjs`). Assim, o Vercel, que publica
-openretro.com.br, e o GitHub Pages servem a demo que o botão "Try the demo"
+openretro.com.br, e o GitHub Pages servem a demo que o botão "Play in your browser, no account"
 abre.
 
 Na versão web ficam Início, Biblioteca e a conta com amigos e mensagens.
+Jogar não pede conta: a conta só acrescenta amigos, presença e mensagens.
 Downloads, fontes, Party, celular, Big Picture e configurações dependem do PC e
 ficam escondidos. O código
 está em `src/features/web-play/`, e o modo é ligado por `isWebPlay`
@@ -28,6 +29,40 @@ está em `src/features/web-play/`, e o modo é ligado por `isWebPlay`
   só no navegador (IndexedDB) e não é enviado a nenhum servidor.
 - Sair do jogo recarrega a página e volta para a página do jogo, porque o
   EmulatorJS não pode ser desligado sem recarregar.
+
+## Vitrine do Início
+
+A primeira coisa que o visitante vê é a vitrine (`WebShowcase.tsx`): clipes
+curtos de gameplay real, um depois do outro, com o botão "Jogar agora", que
+abre o jogo direto, sem passar pela página dele. O tour de boas-vindas não abre
+sozinho; ele fica em "Ver como jogar", na barra de status, e as teclas aparecem
+na barra do jogo.
+
+- Os clipes ficam em `public/play/showcase/`: um `<id>.mp4` (H.264, 30 fps,
+  ~7 s, sem áudio) e um `<id>.webp` (o primeiro quadro, que também pinta o
+  fundo desfocado). O `<id>` é o `id` do jogo em `games.json`.
+- A ordem está em `SHOWCASE`, no topo de `WebShowcase.tsx`. Jogos que a lista
+  não tem são ignorados; sem nenhum, o Início volta ao banner simples.
+- Com "reduzir movimento" (no sistema ou nas configurações de aparência), os
+  vídeos não tocam e ficam as imagens.
+- O vídeo só toca com a vitrine na tela e a aba visível.
+
+Os clipes foram gravados dos próprios jogos, com o EmulatorJS rodando num
+Chromium sem interface (Playwright): o `canvas` do emulador vira vídeo com
+`canvas.captureStream()` e `MediaRecorder`, e as entradas são simuladas com
+`EJS_emulator.gameManager.simulateInput`. Depois, com o ffmpeg, cada trecho
+foi cortado (sem as barras pretas), ganhou fade de entrada e saída e foi
+convertido:
+
+```bash
+ffmpeg -ss <início> -t 7 -i bruto.webm -an \
+  -vf "crop=<w>:<h>:<x>:<y>,fps=30,fade=in:st=0:d=0.4,fade=out:st=6.6:d=0.4,format=yuv420p" \
+  -c:v libx264 -preset slow -crf 26 -tune animation -movflags +faststart <id>.mp4
+```
+
+Todos os jogos da vitrine têm licença aberta (veja a página de cada um). Para
+trocar um clipe, grave um trecho de jogo de verdade, não de menu, e mantenha
+cada arquivo abaixo de ~400 KB.
 
 ## Conta, amigos e mensagens
 

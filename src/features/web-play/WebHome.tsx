@@ -9,6 +9,7 @@ import { PixelLandscape } from "../../components/PixelLandscape";
 import { platformById } from "../../db/platforms";
 import type { GameMetadata, LibraryGame } from "../../types";
 import { t } from "../../i18n";
+import { SHOWCASE, WebShowcase } from "./WebShowcase";
 import "./WebPlay.css";
 
 const GRID_SIZE = 24;
@@ -17,11 +18,14 @@ export function WebHome({
   library,
   isPending,
   onSelect,
+  onPlay,
   onLibrary,
 }: {
   library: LibraryGame[];
   isPending: boolean;
   onSelect: (game: GameMetadata) => void;
+  /** Starts a game right away, without its page. */
+  onPlay: (entry: LibraryGame) => void;
   onLibrary: () => void;
 }) {
   const played = useMemo(
@@ -39,25 +43,35 @@ export function WebHome({
     [library],
   );
   const [category, setCategory] = useState("all");
+  // The showcase leads when the list has its games; otherwise one banner.
+  const showcase = library.some((x) =>
+    SHOWCASE.includes(x.item.id.replace(/^web:/, "")),
+  );
   const featured =
     played[0]?.game ??
     library.find((x) => x.game.description)?.game ??
     library[0]?.game;
   const grid = library
-    .filter((x) => x.game.id !== featured?.id)
+    .filter((x) => showcase || x.game.id !== featured?.id)
     .filter((x) => category === "all" || x.game.platformId === category)
     .slice(0, GRID_SIZE);
   const shelf = played.length ? played : library.slice(0, 12);
 
   return (
     <div className="page-content home">
-      {featured ? (
+      {showcase ? (
+        <WebShowcase
+          library={library}
+          onPlay={onPlay}
+          onDetails={(entry) => onSelect(entry.game)}
+        />
+      ) : featured ? (
         <button className="hero" onClick={() => onSelect(featured)}>
           <GameArtwork game={featured} hero />
           <div className="hero-backdrop">
             <div className="hero-content">
               <small>
-                {played.length ? t("Continue jogando") : t("Destaque")}
+                {played.length ? t("Continue jogando") : t("Em destaque")}
               </small>
               <h2>{featured.title}</h2>
               <p>

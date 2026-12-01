@@ -782,8 +782,8 @@ export const en: Record<string, string> = {
     "Pick a version from your sources or add a file.",
   "Jogo em execução": "Game running",
   "Adicionar arquivo": "Add file",
-  "O Windows exige administrador para abrir este emulador. Clique com o botão direito no .exe do emulador, abra Propriedades > Compatibilidade e desmarque \"Executar este programa como administrador\". Um emulador elevado também não abre dentro do OpenRetro.":
-    "Windows requires administrator rights to open this emulator. Right-click the emulator's .exe, open Properties > Compatibility and untick \"Run this program as an administrator\". An elevated emulator cannot open inside OpenRetro either.",
+  'O Windows exige administrador para abrir este emulador. Clique com o botão direito no .exe do emulador, abra Propriedades > Compatibilidade e desmarque "Executar este programa como administrador". Um emulador elevado também não abre dentro do OpenRetro.':
+    'Windows requires administrator rights to open this emulator. Right-click the emulator\'s .exe, open Properties > Compatibility and untick "Run this program as an administrator". An elevated emulator cannot open inside OpenRetro either.',
   "Qualidade da imagem da Party": "Party picture quality",
   "Tamanho máximo da imagem enviada aos convidados. 1080p fica mais nítido, mas exige um PC mais forte e uma conexão rápida; a Party reduz sozinha se a conexão não aguentar.":
     "Largest picture sent to guests. 1080p is sharper but needs a stronger PC and a fast connection; Party lowers it by itself if the connection cannot keep up.",
@@ -1058,8 +1058,8 @@ export const en: Record<string, string> = {
   "🔥 Em alta": "🔥 Trending",
   Destaques: "Highlights",
   "Ver tudo": "See all",
-  "Anterior": "Previous",
-  "Próximo": "Next",
+  Anterior: "Previous",
+  Próximo: "Next",
   "O computador está preparando o catálogo de jogos.":
     "The computer is preparing the game catalog.",
   "O catálogo de jogos aparece aqui quando estiver pronto.":
@@ -1550,7 +1550,8 @@ export const en: Record<string, string> = {
     "Opens this download's setup.exe. Only install programs from sources you trust.",
   "Instalador aberto. Quando terminar, volte e escolha Adicionar à biblioteca.":
     "Installer opened. When it finishes, come back and choose Add to library.",
-  "Espere o download terminar para instalar.": "Wait for the download to finish before installing.",
+  "Espere o download terminar para instalar.":
+    "Wait for the download to finish before installing.",
   "Não encontrei o instalador (setup.exe) nessa pasta.":
     "I couldn't find the installer (setup.exe) in that folder.",
   "Instaladores só abrem no Windows.": "Installers only open on Windows.",
@@ -2363,77 +2364,92 @@ export const en: Record<string, string> = {
   "Padrão do Windows": "Windows default",
   "Microfone ligado.": "Microphone on.",
   "Volume do seu microfone": "Your microphone level",
-  "Fundo": "Background",
-  "Painéis": "Panels",
-  "Texto": "Text",
-  "Destaque": "Accent",
-  "Tema copiado. Cole em um arquivo ou envie a um amigo.": "Theme copied. Paste it into a file or send it to a friend.",
+  Fundo: "Background",
+  Painéis: "Panels",
+  Texto: "Text",
+  Destaque: "Accent",
+  "Tema copiado. Cole em um arquivo ou envie a um amigo.":
+    "Theme copied. Paste it into a file or send it to a friend.",
   "Não foi possível copiar.": "Could not copy.",
-  "Tema aplicado. Fundos em arquivo e CSS próprio vêm desligados.": "Theme applied. Background files and custom CSS come switched off.",
-  "O texto copiado não é um tema do OpenRetro.": "The copied text is not an OpenRetro theme.",
-  "Não foi possível ler a área de transferência.": "Could not read the clipboard.",
+  "Tema aplicado. Fundos em arquivo e CSS próprio vêm desligados.":
+    "Theme applied. Background files and custom CSS come switched off.",
+  "O texto copiado não é um tema do OpenRetro.":
+    "The copied text is not an OpenRetro theme.",
+  "Não foi possível ler a área de transferência.":
+    "Could not read the clipboard.",
   "Excluir tema {name}": "Delete theme {name}",
   "Salvar este visual": "Save this look",
-  "Guarde as escolhas atuais com um nome para voltar depois.": "Keep the current choices under a name to come back to.",
+  "Guarde as escolhas atuais com um nome para voltar depois.":
+    "Keep the current choices under a name to come back to.",
   "Nome do tema": "Theme name",
-  "Compartilhar": "Share",
-  "Copie seu visual como texto ou cole o de outra pessoa.": "Copy your look as text, or paste someone else's.",
+  Compartilhar: "Share",
+  "Copie seu visual como texto ou cole o de outra pessoa.":
+    "Copy your look as text, or paste someone else's.",
   "Copiar tema": "Copy theme",
   "Colar tema": "Paste theme",
-  "Cores": "Colors",
+  Cores: "Colors",
   "Voltar às cores do tema": "Back to the theme's colors",
-  "O modo escuro ou claro, em Visual, define as cores de partida.": "Dark or light mode, under Visual, sets the starting colors.",
+  "O modo escuro ou claro, em Visual, define as cores de partida.":
+    "Dark or light mode, under Visual, sets the starting colors.",
   "Restaurar cores": "Reset colors",
   "Formas e texto": "Shapes and text",
-  "Cantos": "Corners",
+  Cantos: "Corners",
   "De totalmente retos a bem arredondados.": "From fully square to very round.",
-  "Retos": "Square",
+  Retos: "Square",
   "Tipo de letra": "Typeface",
-  "Vidro": "Glass",
-  "Versões": "Versions",
+  Vidro: "Glass",
+  Versões: "Versions",
   "Novidades do OpenRetro": "What is new in OpenRetro",
-  "Abre o OpenRetro sozinho quando você entra no Windows. Vem desligado.": "Opens OpenRetro by itself when you sign in to Windows. Off by default.",
+  "Abre o OpenRetro sozinho quando você entra no Windows. Vem desligado.":
+    "Opens OpenRetro by itself when you sign in to Windows. Off by default.",
   "Ver as novidades desta versão": "See what is new in this version",
   "Plano de fundo": "Background",
   "Tipo de fundo": "Background type",
-  "Uma cor, um degradê, uma imagem ou um vídeo atrás de tudo.": "A color, a gradient, a picture or a video behind everything.",
+  "Uma cor, um degradê, uma imagem ou um vídeo atrás de tudo.":
+    "A color, a gradient, a picture or a video behind everything.",
   "Só a cor": "Color only",
-  "Degradê": "Gradient",
+  Degradê: "Gradient",
   "Imagem ou vídeo": "Picture or video",
   "Cores do degradê": "Gradient colors",
   "Cor inicial": "Start color",
   "Cor final": "End color",
-  "Ângulo": "Angle",
-  "Vídeo": "Video",
+  Ângulo: "Angle",
+  Vídeo: "Video",
   "Remover arquivo": "Remove file",
   "Adicionar imagem ou vídeo": "Add picture or video",
-  "Escurecer": "Darken",
-  "Ajuda o texto a continuar legível sobre fundos claros.": "Keeps text readable over bright backgrounds.",
-  "Desfoque": "Blur",
+  Escurecer: "Darken",
+  "Ajuda o texto a continuar legível sobre fundos claros.":
+    "Keeps text readable over bright backgrounds.",
+  Desfoque: "Blur",
   "Transparência dos painéis": "Panel transparency",
-  "Quanto do fundo aparece através do menu e dos cartões.": "How much of the background shows through the menu and cards.",
-  "O vídeo toca sem som e para sozinho enquanto você joga, com a janela escondida ou se o sistema pedir menos movimento.": "The video plays without sound and stops by itself while you play, when the window is hidden, or if the system asks for less motion.",
+  "Quanto do fundo aparece através do menu e dos cartões.":
+    "How much of the background shows through the menu and cards.",
+  "O vídeo toca sem som e para sozinho enquanto você joga, com a janela escondida ou se o sistema pedir menos movimento.":
+    "The video plays without sound and stops by itself while you play, when the window is hidden, or if the system asks for less motion.",
   "CSS avançado": "Advanced CSS",
   "Usar meu CSS": "Use my CSS",
-  "Para quem quer ir além: suas regras entram depois das do OpenRetro. Variáveis como --bg, --panel, --text e --accent mudam tudo de uma vez.": "For going further: your rules load after OpenRetro's. Variables like --bg, --panel, --text and --accent change everything at once.",
-  "Ligado": "On",
-  "Desligado": "Off",
+  "Para quem quer ir além: suas regras entram depois das do OpenRetro. Variáveis como --bg, --panel, --text e --accent mudam tudo de uma vez.":
+    "For going further: your rules load after OpenRetro's. Variables like --bg, --panel, --text and --accent change everything at once.",
+  Ligado: "On",
+  Desligado: "Off",
   "Seu CSS": "Your CSS",
-  "Recomeçar": "Start over",
+  Recomeçar: "Start over",
   "Voltar ao visual padrão": "Back to the default look",
-  "Desfaz cores, cantos, fonte, fundo e CSS. Seus temas salvos ficam.": "Undoes colors, corners, font, background and CSS. Your saved themes stay.",
+  "Desfaz cores, cantos, fonte, fundo e CSS. Seus temas salvos ficam.":
+    "Undoes colors, corners, font, background and CSS. Your saved themes stay.",
   "Restaurar tudo": "Reset everything",
-  "Padrão": "Default",
-  "Carvão": "Charcoal",
-  "Cartucho": "Cartridge",
-  "Tijolão": "Brick",
+  Padrão: "Default",
+  Carvão: "Charcoal",
+  Cartucho: "Cartridge",
+  Tijolão: "Brick",
   "Cinza clássico": "Classic gray",
   "Meia-noite": "Midnight",
   "Padrão do OpenRetro": "OpenRetro default",
   "Fonte do sistema": "System font",
   "Com serifa": "Serif",
-  "Monoespaçada": "Monospaced",
-  "Abra o aplicativo desktop para usar seus arquivos.": "Open the desktop app to use your files.",
+  Monoespaçada: "Monospaced",
+  "Abra o aplicativo desktop para usar seus arquivos.":
+    "Open the desktop app to use your files.",
   "Escolher imagem ou vídeo de fundo": "Choose a background picture or video",
   "* numérico": "Numpad *",
   ", numérico": "Numpad .",
@@ -2473,36 +2489,26 @@ export const en: Record<string, string> = {
   "{action}: {key}. Clique para trocar.": "{action}: {key}. Click to change.",
   "{other} ficou com {key}, que era de {action}.":
     "{other} now has {key}, which was {action}'s.",
-  "Servidor":
-    "Server",
+  Servidor: "Server",
   "Compartilhe sua biblioteca com outros PCs, na rede local ou pelo Tailscale.":
     "Share your library with other PCs, on your local network or over Tailscale.",
-  "Biblioteca compartilhada":
-    "Shared library",
-  "Compartilhar minha biblioteca":
-    "Share my library",
+  "Biblioteca compartilhada": "Shared library",
+  "Compartilhar minha biblioteca": "Share my library",
   "Deixa outro OpenRetro listar e baixar os jogos deste PC. Só quem tem o link de pareamento consegue acessar.":
     "Lets another OpenRetro list and download this PC's games. Only someone with the pairing link can get in.",
-  "Endereço":
-    "Address",
-  "rede local":
-    "local network",
+  Endereço: "Address",
+  "rede local": "local network",
   "Tailscale não encontrado. Para acessar de fora de casa, instale o Tailscale neste PC e no outro e entre com a mesma conta.":
     "Tailscale not found. To connect from outside your home, install Tailscale on this PC and the other one, and sign in with the same account.",
-  "Parear outro PC":
-    "Pair another PC",
+  "Parear outro PC": "Pair another PC",
   "No outro OpenRetro, adicione este servidor com o link abaixo. Trate o link como uma senha.":
     "In the other OpenRetro, add this server with the link below. Treat the link like a password.",
-  "QR code do link de pareamento":
-    "Pairing link QR code",
-  "Link de pareamento":
-    "Pairing link",
-  "Jogos compartilhados":
-    "Shared games",
+  "QR code do link de pareamento": "Pairing link QR code",
+  "Link de pareamento": "Pairing link",
+  "Jogos compartilhados": "Shared games",
   "Jogos instalados que são um único arquivo. Pastas ficam de fora por enquanto.":
     "Installed games that are a single file. Folders are left out for now.",
-  "Novo link de pareamento":
-    "New pairing link",
+  "Novo link de pareamento": "New pairing link",
   "Isso desconecta todos os PCs já pareados, que precisarão do novo link. Confirmar?":
     "This disconnects every paired PC; they will need the new link. Confirm?",
   "Use se o link vazou ou se quiser desconectar os PCs pareados.":
@@ -2515,16 +2521,12 @@ export const en: Record<string, string> = {
     "Use the other PC's Tailscale address, which starts with 100. Install Tailscale on both PCs.",
   "Biblioteca conectada. Os jogos aparecem como downloads.":
     "Library connected. Its games show up as downloads.",
-  "Conectar a outro PC":
-    "Connect to another PC",
+  "Conectar a outro PC": "Connect to another PC",
   "Cole o link de pareamento mostrado no outro OpenRetro. Os jogos dele passam a aparecer como downloads, e o app baixa, extrai e adiciona à sua biblioteca.":
     "Paste the pairing link shown in the other OpenRetro. Its games appear as downloads, and the app downloads, extracts and adds them to your library.",
-  "Conectar":
-    "Connect",
-  "Biblioteca de outro PC":
-    "Another PC's library",
-  "Acesso de fora de casa":
-    "Access from away from home",
+  Conectar: "Connect",
+  "Biblioteca de outro PC": "Another PC's library",
+  "Acesso de fora de casa": "Access from away from home",
   "Ativo. Seus outros PCs acessam este de qualquer lugar.":
     "On. Your other PCs can reach this one from anywhere.",
   "Baixando o acesso remoto… {percent}%":
@@ -2537,44 +2539,97 @@ export const en: Record<string, string> = {
     "Remote access is already installed, but you still need to sign in.",
   "Para jogar de outro lugar, o OpenRetro instala o Tailscale, um programa gratuito que cria uma conexão privada e segura entre os seus PCs.":
     "To play from elsewhere, OpenRetro installs Tailscale, a free program that creates a private, secure connection between your PCs.",
-  "Ativar acesso remoto":
-    "Turn on remote access",
+  "Ativar acesso remoto": "Turn on remote access",
   "Antes de conectar, o OpenRetro configura o acesso remoto neste PC. Quando terminar, toque em Conectar de novo.":
     "Before connecting, OpenRetro sets up remote access on this PC. When it finishes, press Connect again.",
-  "Também pela rede local":
-    "Also on the local network",
+  "Também pela rede local": "Also on the local network",
   "Deixa PCs da sua casa conectarem sem instalar nada. A rede local não é criptografada: ligue só em uma rede em que você confia.":
     "Lets PCs in your home connect without installing anything. The local network is not encrypted: turn it on only on a network you trust.",
-  "Link para a rede local":
-    "Local network link",
+  "Link para a rede local": "Local network link",
   "Para PCs na mesma casa. Fora dela, use o link de acesso remoto.":
     "For PCs in the same home. Away from it, use the remote access link.",
   "Use o endereço do outro PC: o do acesso remoto, que começa com 100., ou o da rede local, como 192.168.":
     "Use the other PC's address: the remote access one, which starts with 100., or the local network one, like 192.168.",
-  "Como usar, passo a passo":
-    "How to use it, step by step",
+  "Como usar, passo a passo": "How to use it, step by step",
   "Um PC guarda os jogos e o outro baixa e joga. O jogo não é transmitido: ele é baixado e roda no PC de quem joga.":
     "One PC keeps the games and the other downloads and plays. The game is not streamed: it is downloaded and runs on the PC of whoever plays.",
-  "No PC que tem os jogos":
-    "On the PC that has the games",
+  "No PC que tem os jogos": "On the PC that has the games",
   "Ligue Compartilhar minha biblioteca. Na primeira vez, o OpenRetro prepara o acesso de fora de casa sozinho: aceite a janela do Windows e entre, ou crie uma conta grátis, na página que abrir no navegador.":
     "Turn on Share my library. The first time, OpenRetro sets up access from outside your home by itself: accept the Windows window and sign in, or create a free account, on the page that opens in your browser.",
   "Copie o link de pareamento. Ele funciona como uma senha: não o poste em lugares públicos.":
     "Copy the pairing link. It works like a password: do not post it in public places.",
   "Deixe o OpenRetro aberto neste PC enquanto o outro baixa.":
     "Keep OpenRetro open on this PC while the other one downloads.",
-  "No PC onde você quer jogar":
-    "On the PC where you want to play",
+  "No PC onde você quer jogar": "On the PC where you want to play",
   "Instale o OpenRetro, abra Configurações, Servidor, e cole o link em Conectar a outro PC.":
     "Install OpenRetro, open Settings, Server, and paste the link under Connect to another PC.",
   "Na primeira vez, entre com a mesma conta do outro PC e toque em Conectar de novo.":
     "The first time, sign in with the same account as the other PC and press Connect again.",
   "Abra o jogo no Catálogo, clique em baixar e escolha a fonte OpenRetro com o nome do PC. O progresso aparece em Downloads e o jogo entra na sua biblioteca.":
     "Open the game in the Catalog, click download and pick the OpenRetro source with the PC's name. Progress shows in Downloads and the game joins your library.",
-  "Só em casa, sem instalar nada":
-    "Only at home, with nothing to install",
+  "Só em casa, sem instalar nada": "Only at home, with nothing to install",
   "Ligue Também pela rede local no PC dos jogos e use o link da rede local. Jogos novos aparecem em Fontes, no botão Sincronizar.":
     "Turn on Also on the local network on the PC with the games and use the local network link. New games show up under Sources, with the Sync button.",
   "Jogos que são pastas, como os de PS3, não são compartilhados por enquanto.":
     "Games that are folders, like PS3 ones, are not shared for now.",
+  // The web build (src/features/web-play).
+  "Ver como jogar": "How to play",
+  "Do seu computador": "From your computer",
+  "Roda direto no navegador, sem instalar e sem conta":
+    "Runs right in your browser, nothing to install and no account",
+  "Jogo aberto do seu computador. O arquivo fica só neste navegador.":
+    "A game opened from your computer. The file stays in this browser only.",
+  "Jogo homebrew de {platform}, feito por fãs e distribuído com licença aberta.":
+    "A homebrew {platform} game, made by fans and shared under an open license.",
+  "Ver o projeto original": "See the original project",
+  Console: "Console",
+  "Ainda não jogou": "Not played yet",
+  "Jogue agora, direto no navegador.": "Play now, right in your browser.",
+  "Jogos que rodam direto no navegador, sem instalar nada.":
+    "Games that run right in your browser, nothing to install.",
+  "Ver todos os {count} jogos": "See all {count} games",
+  "Seus clássicos, direto no navegador": "Your classics, right in your browser",
+  "Esta é a versão web do OpenRetro, com a mesma cara do aplicativo. Não precisa instalar nada nem criar conta: escolha um jogo e aperte Jogar.":
+    "This is the web version of OpenRetro, with the same look as the app. Nothing to install and no account needed: pick a game and press Play.",
+  "{count} jogos para começar": "{count} games to start with",
+  "Jogos de {consoles} feitos por fãs, que os próprios autores liberaram para todo mundo jogar. Na Biblioteca você filtra por console e guarda os favoritos.":
+    "{consoles} games made by fans, which their authors released for everyone to play. In the Library you can filter by console and keep your favorites.",
+  "Teclado ou controle": "Keyboard or controller",
+  "As teclas estão nos botões ao lado. Um controle USB ou Bluetooth funciona assim que você aperta um botão. Para trocar as teclas, abra o menu do jogo e escolha Configurações do controle.":
+    "The keys are printed on the buttons. A USB or Bluetooth controller works as soon as you press a button. To change the keys, open the game menu and choose Control Settings.",
+  "Tudo pronto para jogar": "All set to play",
+  "Melhor com amigos": "Better with friends",
+  "Você já está na sua conta. Seus amigos veem quando você joga, aqui ou no aplicativo, e podem mandar mensagem.":
+    "You're signed in. Your friends see when you play, here or in the app, and can message you.",
+  "Para jogar não precisa de conta. Se quiser, crie uma, a mesma do aplicativo e sem senha: você recebe um código no e-mail. Com ela você vê o que seus amigos estão jogando e conversa com eles.":
+    "You don't need an account to play. If you want one, it's the same as the app's and has no password: you get a code by email. With it you see what your friends are playing and chat with them.",
+  "Passo {step} de {total}": "Step {step} of {total}",
+  Pular: "Skip",
+  "Setas: direcional. Z: botão A. X: botão B. Enter: Start. V: Select. Q e E: L e R.":
+    "Arrows: D-pad. Z: A button. X: B button. Enter: Start. V: Select. Q and E: L and R.",
+  "Bora jogar uma partida?": "Up for a round?",
+  "Esse jogo não está mais disponível.": "This game is no longer available.",
+  "Não foi possível carregar o emulador. Confira sua conexão.":
+    "Couldn't load the emulator. Check your connection.",
+  "Sair do jogo": "Exit game",
+  mover: "move",
+  vitrine: "showcase",
+  "Jogos em destaque": "Featured games",
+  "Feito por fãs e liberado pelos autores para todo mundo jogar.":
+    "Made by fans and released by its authors for everyone to play.",
+  "Jogar agora": "Play now",
+  "Grátis, no navegador. Sem instalar e sem criar conta.":
+    "Free, in your browser. Nothing to install, no account.",
+  "Não foi possível carregar a lista de jogos.": "Couldn't load the game list.",
+  "{name} não é de um console que roda no navegador.":
+    "{name} is not from a console that runs in the browser.",
+  "Jogo adicionado. Ele fica só neste navegador.":
+    "Game added. It stays in this browser only.",
+  "{count} jogos adicionados. Eles ficam só neste navegador.":
+    "{count} games added. They stay in this browser only.",
+  "Abrir uma ROM do seu computador": "Open a ROM from your computer",
+  "{count} jogos que rodam no navegador":
+    "{count} games that run in your browser",
+  "Baixe o OpenRetro para Windows": "Get OpenRetro for Windows",
+  "OpenRetro: jogue no navegador": "OpenRetro: play in your browser",
 };
