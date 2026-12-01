@@ -571,6 +571,108 @@ export const releaseNotes: Record<string, ReleaseNote> = {
     ],
     closing: { pt: "Bom jogo!", en: "Have fun!", es: "¡Que te diviertas!" },
   },
+  "1.5.0": {
+    date: "2026-12-01",
+    title: {
+      pt: "OpenRetro 1.5 - Agora também no Linux",
+      en: "OpenRetro 1.5 - Now on Linux too",
+      es: "OpenRetro 1.5 - Ahora también en Linux",
+    },
+    banner: [
+      {
+        art: "logo",
+        lead: { pt: "Agora no", en: "Now on", es: "Ahora en" },
+        strong: { pt: "Linux", en: "Linux", es: "Linux" },
+        text: {
+          pt: "AppImage e .deb na página de downloads, com o emulador já incluso.",
+          en: "AppImage and .deb on the downloads page, with the emulator built in.",
+          es: "AppImage y .deb en la página de descargas, con el emulador incluido.",
+        },
+      },
+      {
+        art: "landscape",
+        lead: { pt: "Do mesmo", en: "The same", es: "Del mismo" },
+        strong: { pt: "jeito", en: "way", es: "modo" },
+        text: {
+          pt: "Aperte Jogar e o jogo abre dentro do OpenRetro, como no Windows.",
+          en: "Press Play and the game opens inside OpenRetro, just like on Windows.",
+          es: "Pulsa Jugar y el juego se abre dentro de OpenRetro, como en Windows.",
+        },
+      },
+    ],
+    body: [
+      {
+        pt: "Olá, pessoal! 🐧",
+        en: "Hi everyone! 🐧",
+        es: "¡Hola a todos! 🐧",
+      },
+      {
+        pt: "A 1.5 leva o OpenRetro para o Linux. No Windows nada muda: tudo continua como estava.",
+        en: "1.5 brings OpenRetro to Linux. Nothing changes on Windows: everything stays as it was.",
+        es: "La versión 1.5 lleva OpenRetro a Linux. En Windows no cambia nada: todo sigue igual.",
+      },
+      {
+        pt: "O que chegou na 1.5:",
+        en: "What's new in 1.5:",
+        es: "Novedades de 1.5:",
+      },
+    ],
+    highlights: [
+      {
+        title: {
+          pt: "Aperte Jogar no Linux",
+          en: "Press Play on Linux",
+          es: "Pulsa Jugar en Linux",
+        },
+        text: {
+          pt: "o emulador vem junto e se instala sozinho, e o núcleo de cada console é baixado no primeiro jogo. Do NES ao PS2, sem configurar nada.",
+          en: "the emulator comes along and sets itself up, and each console's core downloads on first play. From NES to PS2, with nothing to configure.",
+          es: "el emulador viene incluido y se instala solo, y el núcleo de cada consola se descarga al jugar por primera vez. Del NES al PS2, sin configurar nada.",
+        },
+      },
+      {
+        title: {
+          pt: "Menu do jogo",
+          en: "In-game menu",
+          es: "Menú del juego",
+        },
+        text: {
+          pt: "o jogo roda dentro da janela do OpenRetro, e F1 ou o botão PS abrem o menu para salvar, carregar, tirar foto ou sair.",
+          en: "the game runs inside OpenRetro's window, and F1 or the PS button opens the menu to save, load, take a screenshot or quit.",
+          es: "el juego se ejecuta dentro de la ventana de OpenRetro, y F1 o el botón PS abren el menú para guardar, cargar, hacer una captura o salir.",
+        },
+      },
+      {
+        title: {
+          pt: "PS3 e PCSX2",
+          en: "PS3 and PCSX2",
+          es: "PS3 y PCSX2",
+        },
+        text: {
+          pt: "os jogos de PS3 instalam o RPCS3 sozinhos, como no Windows, e o PCSX2 pode ser instalado em Emuladores.",
+          en: "PS3 games install RPCS3 by themselves, as on Windows, and PCSX2 can be installed from Emulators.",
+          es: "los juegos de PS3 instalan RPCS3 solos, como en Windows, y PCSX2 se puede instalar desde Emuladores.",
+        },
+      },
+      {
+        title: {
+          pt: "Celular, Party e conta",
+          en: "Phone, Party and account",
+          es: "Móvil, Party y cuenta",
+        },
+        text: {
+          pt: "jogar no celular, o Party com os amigos, a conta, as conquistas e o status no Discord também funcionam no Linux.",
+          en: "playing on your phone, the Party with friends, your account, achievements and Discord status work on Linux too.",
+          es: "jugar en el móvil, la Party con amigos, la cuenta, los logros y el estado de Discord también funcionan en Linux.",
+        },
+      },
+    ],
+    closing: {
+      pt: "É a primeira versão para Linux: se algo não funcionar, conta pra gente. Bom jogo!",
+      en: "This is the first Linux version: if something doesn't work, let us know. Have fun!",
+      es: "Es la primera versión para Linux: si algo no funciona, avísanos. ¡Que te diviertas!",
+    },
+  },
 };
 
 const parts = (version: string) => version.split(".").map(Number);
