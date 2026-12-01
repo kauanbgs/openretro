@@ -22,6 +22,14 @@ use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // Games play inside OpenRetro's window by making the emulator's X11 window
+    // a child of it, which Wayland does not allow. On Wayland desktops OpenRetro
+    // and its emulators run through XWayland instead. GDK_BACKEND set by the
+    // player still wins.
+    #[cfg(target_os = "linux")]
+    if std::env::var_os("GDK_BACKEND").is_none() {
+        std::env::set_var("GDK_BACKEND", "x11");
+    }
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_process::init())

@@ -4,11 +4,17 @@ use std::{io::Write, process::ChildStdin, sync::Mutex};
 use tauri::{Emitter, Manager};
 #[cfg(target_os = "windows")]
 mod controller;
+#[cfg(target_os = "linux")]
+#[path = "controller_linux.rs"]
+mod controller;
 #[cfg(target_os = "windows")]
+mod host;
+#[cfg(target_os = "linux")]
+#[path = "host_x11.rs"]
 mod host;
 pub mod party_chat;
 mod screen_view;
-#[cfg(target_os = "windows")]
+#[cfg(any(windows, target_os = "linux"))]
 pub(crate) mod sdl;
 use screen_view::ScreenView;
 #[cfg(target_os = "windows")]
@@ -65,7 +71,7 @@ pub struct SessionGuard {
 }
 impl SessionGuard {
     pub fn window_closed(&self) -> bool {
-        #[cfg(windows)]
+        #[cfg(any(windows, target_os = "linux"))]
         {
             let service = self.app.state::<InGameService>();
             return service
@@ -80,7 +86,7 @@ impl SessionGuard {
                 })
                 .is_some_and(|window| !host::is_open(window));
         }
-        #[cfg(not(windows))]
+        #[cfg(not(any(windows, target_os = "linux")))]
         false
     }
     pub fn set_hardcore(&self, hardcore: bool) {
@@ -99,7 +105,7 @@ impl SessionGuard {
             .ok_or("A sessão do jogo foi encerrada.")?;
         session.stdin = Some(stdin);
         session.pid = pid;
-        session.sdl_library = executable.parent().map(|path| path.join("SDL2.dll"));
+        session.sdl_library = executable.parent().map(|path| path.join(sdl::RUNTIME_LIBRARY));
         if service.1.load(std::sync::atomic::Ordering::Acquire) {
             write_command(session, "OPENRETRO_PARTY 1")?;
         }
@@ -108,9 +114,9 @@ impl SessionGuard {
     }
     /// Brings the runtime's game window back inside OpenRetro if it left, for
     /// example when the runtime recreated it. Cheap while it stays inside.
-    #[cfg_attr(not(target_os = "windows"), allow(unused_variables))]
+    #[cfg_attr(not(any(windows, target_os = "linux")), allow(unused_variables))]
     pub fn keep_embedded(&self, pid: u32) {
-        #[cfg(target_os = "windows")]
+        #[cfg(any(windows, target_os = "linux"))]
         {
             let service = self.app.state::<InGameService>();
             let current = service.0.lock().ok().and_then(|guard| {
@@ -168,9 +174,9 @@ impl SessionGuard {
     /// Shows the process's game window inside OpenRetro's main window. RPCS3
     /// takes no commands, so its session only gets this: no command channel
     /// and no OpenRetro menu; its own PS button menu exits the game.
-    #[cfg_attr(not(target_os = "windows"), allow(unused_variables))]
+    #[cfg_attr(not(any(windows, target_os = "linux")), allow(unused_variables))]
     pub fn host(&self, pid: u32) -> Result<()> {
-        #[cfg(target_os = "windows")]
+        #[cfg(any(windows, target_os = "linux"))]
         {
             let service = self.app.state::<InGameService>();
             let embedded = host::embed(&self.app, pid)?;
@@ -199,7 +205,7 @@ impl Drop for SessionGuard {
             {
                 if let Some(session) = guard.take() {
                     was_fullscreen = Some(session.main_was_fullscreen);
-                    #[cfg(target_os = "windows")]
+                    #[cfg(any(windows, target_os = "linux"))]
                     host::reveal(&session.covered_views);
                 }
             }
@@ -307,7 +313,7 @@ fn command_for(action: &str, slot: i32) -> Result<&'static str> {
         _ => Err("Ação de jogo inválida.".into()),
     }
 }
-#[cfg_attr(not(target_os = "windows"), allow(unused_variables))]
+#[cfg_attr(not(any(windows, target_os = "linux")), allow(unused_variables))]
 pub fn toggle(app: &tauri::AppHandle) -> Result<()> {
     let service = app.state::<InGameService>();
     let (info, pid, embedded_window) = {
@@ -321,12 +327,20 @@ pub fn toggle(app: &tauri::AppHandle) -> Result<()> {
         .get_webview_window("game-menu")
         .ok_or("A janela do menu não está disponível.")?;
     if info.open {
+        // Without a window manager honoring fullscreen, cover the main window.
+        #[cfg(target_os = "linux")]
+        if let Some(main) = app.get_webview_window("main") {
+            if let (Ok(position), Ok(size)) = (main.outer_position(), main.outer_size()) {
+                let _ = window.set_position(position);
+                let _ = window.set_size(size);
+            }
+        }
         window.set_always_on_top(true).map_err(error)?;
         window.show().map_err(error)?;
         window.set_focus().map_err(error)?;
     } else {
         window.hide().map_err(error)?;
-        #[cfg(target_os = "windows")]
+        #[cfg(any(windows, target_os = "linux"))]
         if !embedded_window.is_some_and(host::focus) {
             controller::focus_process(pid);
         }
@@ -370,9 +384,9 @@ pub fn in_game_action(app: tauri::AppHandle, action: String) -> Result<SessionIn
                 return Err("Ação de tela inválida.".into());
             }
             if !session.info.view_available {
-                return Err("O recorte está disponível no runtime integrado do Windows.".into());
+                return Err("O recorte está disponível quando o jogo roda dentro da janela do OpenRetro.".into());
             }
-            #[cfg(windows)]
+            #[cfg(any(windows, target_os = "linux"))]
             host::apply_view(
                 session
                     .embedded_window
@@ -402,7 +416,7 @@ pub fn in_game_action(app: tauri::AppHandle, action: String) -> Result<SessionIn
 
 /// Keep the local crop aligned after a resolution or window-size change.
 pub fn resize_view(app: &tauri::AppHandle) {
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     if let Ok(guard) = app.state::<InGameService>().0.lock() {
         if let Some(session) = guard.as_ref() {
             if let Some(window) = session.embedded_window {
@@ -412,7 +426,7 @@ pub fn resize_view(app: &tauri::AppHandle) {
             }
         }
     }
-    #[cfg(not(windows))]
+    #[cfg(not(any(windows, target_os = "linux")))]
     let _ = app;
 }
 
@@ -444,7 +458,7 @@ pub fn remote_action(app: &tauri::AppHandle, action: &str) -> Result<()> {
     // RPCS3 takes no commands: quitting closes its window, and OpenRetro
     // stops the process once it has had time to save.
     if session.stdin.is_none() && session.info.hosted {
-        #[cfg(windows)]
+        #[cfg(any(windows, target_os = "linux"))]
         if action == "quit" && session.embedded_window.is_some_and(host::close) {
             return Ok(());
         }
@@ -574,7 +588,7 @@ pub fn setup(app: &tauri::AppHandle) -> tauri::Result<()> {
         }
     });
     party_chat::setup(app)?;
-    #[cfg(target_os = "windows")]
+    #[cfg(any(windows, target_os = "linux"))]
     controller::start(app.clone());
     Ok(())
 }

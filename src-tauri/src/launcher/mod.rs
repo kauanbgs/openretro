@@ -324,6 +324,15 @@ pub async fn launch_game(
     // RetroArch reads several appended configs separated by "|".
     let appended=match &achievements { Some(extra)=>format!("{}|{}",config.display(),extra.path().display()), None=>config.to_string_lossy().into_owned() };
     let mut args:Vec<String>=vec!["--appendconfig".into(),appended];
+    // Only Windows RetroArch reads the retroarch.cfg beside it on its own.
+    // Its saves and states go to folders beside it (see build-linux.sh), which
+    // RetroArch ignores until they exist.
+    #[cfg(not(windows))]
+    if let Some(dir)=executable.parent() {
+       for folder in ["saves","states"] { std::fs::create_dir_all(dir.join(folder)).map_err(error)?; }
+       let base=dir.join("retroarch.cfg");
+       if base.is_file() { args.splice(0..0,["--config".into(),base.to_string_lossy().into_owned()]); }
+    }
     // OpenGL by default; Direct3D 11 once OpenGL failed on this PC.
     let video=diagnosis::video_driver(&*db.read()?);
     std::fs::OpenOptions::new().append(true).open(&config).map_err(error)?.write_all(format!("video_driver = \"{video}\"\n").as_bytes()).map_err(error)?;
@@ -388,6 +397,10 @@ pub async fn launch_game(
  // play, and an elevated window could not be embedded in OpenRetro anyway.
  #[cfg(windows)]
  if switch { command.env("__COMPAT_LAYER","RunAsInvoker"); }
+ // OpenRetro holds the game inside its X11 window (XWayland on Wayland
+ // desktops), so the emulators it embeds must open X11 windows too.
+ #[cfg(target_os = "linux")]
+ if managed_retroarch || hosted { command.env_remove("WAYLAND_DISPLAY").env("SDL_VIDEODRIVER","x11").env("QT_QPA_PLATFORM","xcb"); }
  let child=managed_process::ManagedChild::spawn(&mut command);
  let mut child=match child { Ok(c)=>c,Err(e)=>{ db.0.lock().map_err(error)?.execute("DELETE FROM play_sessions WHERE id=?1",[&session]).map_err(error)?; if e.raw_os_error()==Some(740) { return Err("O Windows exige administrador para abrir este emulador. Clique com o botão direito no .exe do emulador, abra Propriedades > Compatibilidade e desmarque \"Executar este programa como administrador\". Um emulador elevado também não abre dentro do OpenRetro.".into()); } return Err(format!("The emulator could not be started: {e}. Check its permissions and configuration.")); } };
  if let Some(runtime_session)=&runtime_session {
