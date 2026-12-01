@@ -135,8 +135,21 @@ fn install_emulator_blocking(id: &str, app: &tauri::AppHandle) -> Result<String>
         emit_install_progress(app, id, installer.name, 100, "Ready to play");
         return Ok("O OpenRetro Runtime está pronto. O core compatível será instalado automaticamente ao jogar.".into());
     }
-    #[cfg(not(windows))]
-    return Err("The built-in emulator installer is currently available on Windows only.".into());
+    #[cfg(target_os = "linux")]
+    {
+        if installer.id == "pcsx2" {
+            let executable = install_pcsx2_appimage(app, id, installer.name)?;
+            register_pcsx2(app, executable)?;
+            emit_install_progress(app, id, installer.name, 100, "Ready to configure");
+            return Ok("PCSX2 was installed and added to OpenRetro. Add your legally obtained PlayStation 2 BIOS in the game configuration before playing.".into());
+        }
+        return Err(format!(
+            "On Linux, install {} from your distribution's app store (Flatpak), then choose Detect installed or add it by hand.",
+            installer.name
+        ));
+    }
+    #[cfg(not(any(windows, target_os = "linux")))]
+    return Err("The built-in emulator installer is currently available on Windows and Linux only.".into());
     #[cfg(windows)]
     {
         emit_install_progress(
@@ -485,7 +498,59 @@ pub fn register_rpcs3(db: &Database, data: &std::path::Path) -> Result<()> {
     db.0.lock().map_err(error)?.execute("INSERT INTO emulators(id,data) VALUES(?1,?2) ON CONFLICT(id) DO UPDATE SET data=excluded.data", params![emulator.id, serde_json::to_string(&emulator).map_err(error)?]).map_err(error)?;
     Ok(())
 }
-#[cfg(windows)]
+/// The tested PCSX2 release for Linux, as its official AppImage.
+#[cfg(target_os = "linux")]
+const PCSX2_APPIMAGE: &str = "https://github.com/PCSX2/pcsx2/releases/download/v2.2.0/pcsx2-v2.2.0-linux-appimage-x64-Qt.AppImage";
+#[cfg(target_os = "linux")]
+const PCSX2_SHA256: &str = "188cd6a7db7dab8dd509b744f5f02f7dc5746f9d637303b08063f46a779967ab";
+
+/// Downloads the pinned PCSX2 AppImage, checks it and extracts it into
+/// OpenRetro's data folder, as winget installs it on Windows.
+#[cfg(target_os = "linux")]
+fn install_pcsx2_appimage(app: &tauri::AppHandle, id: &str, name: &str) -> Result<std::path::PathBuf> {
+    use sha2::{Digest, Sha256};
+    use std::io::Read;
+    let directory = app.path().app_data_dir().map_err(error)?.join("emulators").join("pcsx2");
+    std::fs::create_dir_all(&directory).map_err(error)?;
+    emit_install_progress(app, id, name, 8, "Downloading from the official release");
+    let mut response = reqwest::blocking::Client::builder()
+        .connect_timeout(std::time::Duration::from_secs(20))
+        .timeout(std::time::Duration::from_secs(20 * 60))
+        .build()
+        .map_err(error)?
+        .get(PCSX2_APPIMAGE)
+        .send()
+        .and_then(|response| response.error_for_status())
+        .map_err(|_| "Could not download PCSX2. Check your connection and try again.".to_string())?;
+    let archive = directory.join("pcsx2.AppImage");
+    let mut file = std::fs::File::create(&archive).map_err(error)?;
+    let (mut hasher, mut buffer, mut total) = (Sha256::new(), vec![0u8; 1 << 20], 0u64);
+    loop {
+        let count = response.read(&mut buffer).map_err(|_| "The PCSX2 download was interrupted. Try again.".to_string())?;
+        if count == 0 {
+            break;
+        }
+        total += count as u64;
+        if total > 200 << 20 {
+            drop(file);
+            let _ = std::fs::remove_file(&archive);
+            return Err("The PCSX2 download is unexpectedly large.".into());
+        }
+        hasher.update(&buffer[..count]);
+        std::io::Write::write_all(&mut file, &buffer[..count]).map_err(error)?;
+    }
+    drop(file);
+    if format!("{:x}", hasher.finalize()) != PCSX2_SHA256 {
+        let _ = std::fs::remove_file(&archive);
+        return Err("The PCSX2 download arrived damaged. Try again.".into());
+    }
+    emit_install_progress(app, id, name, 68, "Installing and registering the application");
+    let extracted = crate::launcher::appimage::extract(&archive, &directory);
+    let _ = std::fs::remove_file(&archive);
+    extracted.map_err(|e| format!("PCSX2 could not be installed: {e}"))
+}
+
+#[cfg(any(windows, target_os = "linux"))]
 fn register_pcsx2(app: &tauri::AppHandle, executable: std::path::PathBuf) -> Result<()> {
     let emulator = Emulator {
         id: "openretro-pcsx2".into(),
@@ -1022,6 +1087,30 @@ pub fn remove_launch_file(item_id: String, path: String, db: State<Database>) ->
         .map_err(error)?;
     Ok(())
 }
+/// The launcher Flatpak exports for an emulator installed from Flathub, which
+/// passes its arguments (the game) to the sandboxed app.
+fn flatpak_export(bin: &str) -> Option<std::path::PathBuf> {
+    if !cfg!(target_os = "linux") {
+        return None;
+    }
+    let app = match bin {
+        "retroarch" => "org.libretro.RetroArch",
+        "pcsx2-qt" => "net.pcsx2.PCSX2",
+        "mgba" => "io.mgba.mGBA",
+        "duckstation-qt" => "org.duckstation.DuckStation",
+        "ppsspp" => "org.ppsspp.PPSSPP",
+        "snes9x" => "com.snes9x.Snes9x",
+        "melonDS" => "net.kuribo64.melonDS",
+        "ryujinx" => "io.github.ryubing.Ryujinx",
+        _ => return None,
+    };
+    let home = std::env::var_os("HOME").map(std::path::PathBuf::from);
+    [Some(std::path::PathBuf::from("/var/lib/flatpak")), home.map(|h| h.join(".local/share/flatpak"))]
+        .into_iter()
+        .flatten()
+        .map(|root| root.join("exports/bin").join(app))
+        .find(|path| path.is_file())
+}
 #[tauri::command(async)]
 pub fn detect_emulators() -> Vec<Emulator> {
     let mut detected = Vec::new();
@@ -1076,11 +1165,13 @@ pub fn detect_emulators() -> Vec<Emulator> {
     detected.extend(
         specs
             .iter()
-            .filter(|(bin, _, _)| !["retroarch", "pcsx2-qt"].contains(bin))
+            // Windows finds these two through their installers' own folders.
+            .filter(|(bin, _, _)| !cfg!(windows) || !["retroarch", "pcsx2-qt"].contains(bin))
             .filter_map(|(bin, name, platforms)| {
                 let path = std::env::split_paths(&paths)
                     .map(|dir| dir.join(format!("{bin}{}", std::env::consts::EXE_SUFFIX)))
-                    .find(|p| p.is_file())?;
+                    .find(|p| p.is_file())
+                    .or_else(|| flatpak_export(bin))?;
                 Some(Emulator {
                     id: format!("detected-{bin}"),
                     name: name.to_string(),

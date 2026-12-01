@@ -365,8 +365,10 @@ Party stream the runtime's frames and sound from `/dev/shm` (runtime patch
 entry; Discord presence uses its Unix socket; between games and for RPCS3,
 phones see OpenRetro's window copied through X11. Still Windows-only: PS3
 sound on phones, Party seats for
-PS3/Switch emulators (virtual pads), Tailscale invitations and the
-winget-based installers for external emulators.
+PS3/Switch emulators (virtual pads) and Tailscale invitations. On Linux,
+Emuladores installs PCSX2 from its pinned official AppImage; the other
+external emulators are installed by the player (Flatpak or the distribution)
+and found by Detect installed, in PATH or among Flatpak exports.
 
 ## LaunchBox catalog
 

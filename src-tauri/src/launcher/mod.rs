@@ -15,6 +15,8 @@ pub mod netplay;
 mod managed_process;
 #[cfg(any(windows, target_os = "linux"))]
 pub mod rpcs3;
+#[cfg(target_os = "linux")]
+pub mod appimage;
 pub mod runtime_menu;
 pub mod save_states;
 mod yuzu_config;
