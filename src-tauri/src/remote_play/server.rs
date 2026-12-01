@@ -692,7 +692,7 @@ fn status(app: &tauri::AppHandle) -> Value {
             })
         })
         .collect();
-    let party_available = cfg!(windows)
+    let party_available = cfg!(any(windows, target_os = "linux"))
         && session
             .as_ref()
             .is_some_and(|session| session.remote_available());
@@ -907,10 +907,10 @@ async fn session(shared: Arc<Shared>, mut socket: WebSocket, party: bool, media:
                     if let Some(relay) = relay.as_mut() { relay.release(); }
                 }
                 let mut now = status(&shared.app);
-                #[cfg_attr(not(windows), allow(unused_mut))]
+                #[cfg_attr(not(any(windows, target_os = "linux")), allow(unused_mut))]
                 let mut taken = shared.taken_by_others(connection);
                 // A PS3 game's player 1 can belong to the PC's own controller.
-                #[cfg(windows)]
+                #[cfg(any(windows, target_os = "linux"))]
                 for player in super::xinput::locked() {
                     if !taken.contains(&player) {
                         taken.push(player);
@@ -940,7 +940,7 @@ async fn session(shared: Arc<Shared>, mut socket: WebSocket, party: bool, media:
                         let layout_changed = matches!(message, Incoming::Layout { .. });
                         // A PS3 game's player 1 can belong to the PC's own
                         // controller; say so instead of pressing nothing.
-                        #[cfg(windows)]
+                        #[cfg(any(windows, target_os = "linux"))]
                         if let Incoming::Pad { player, .. } = message {
                             if super::xinput::locked().contains(&player) {
                                 if last_locked.is_none_or(|at| at.elapsed() > std::time::Duration::from_secs(4)) {
