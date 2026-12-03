@@ -126,8 +126,7 @@ fn valid_look_id(id: &str) -> bool {
     (1..=24).contains(&id.len()) && id.bytes().all(|b| b.is_ascii_lowercase() || b == b'-')
 }
 fn valid_bio(bio: &str) -> bool {
-    bio.chars().count() <= BIO_LIMIT && !bio.chars().any(|c| c.is_control() && c != '
-')
+    bio.chars().count() <= BIO_LIMIT && !bio.chars().any(|c| c.is_control() && c != '\n')
 }
 impl ProfileLook {
     fn valid(&self) -> bool {
@@ -270,10 +269,7 @@ impl ProfilePatch {
             }
         }
         if let Some(bio) = self.bio.as_mut() {
-            *bio = bio.replace("
-
-", "
-").trim().into();
+            *bio = bio.replace("\r\n", "\n").trim().into();
             if !valid_bio(bio) {
                 return Err(AccountError::new(
                     "invalid",
