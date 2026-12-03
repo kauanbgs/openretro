@@ -62,6 +62,8 @@ export function UserProfile({
   const [confirm, setConfirm] = useState<"remove" | "block" | null>(null);
   const [reload, setReload] = useState(0);
   const version = useRef(0);
+  /** Whose profile is on screen, so a refresh of it does not blank it. */
+  const shownUser = useRef<string | null>(null);
   const back = useRef<HTMLButtonElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
   const self = social.session.user?.id === userId;
@@ -85,16 +87,25 @@ export function UserProfile({
   }, [confirm]);
   useEffect(() => {
     const revision = ++version.current;
-    setProfile(null);
     setError("");
-    setLoading(true);
     if (!social.session.hasSession) {
+      shownUser.current = null;
+      setProfile(null);
       setLoading(false);
       return;
     }
+    // A refresh of the same profile (the window got focus back, say after
+    // the file picker closed) keeps it on screen: clearing it would unmount
+    // the editor, and with it a picture being chosen.
+    if (shownUser.current !== userId) {
+      setProfile(null);
+      setLoading(true);
+    }
     void publicProfile(userId)
       .then((data) => {
-        if (revision === version.current) setProfile(data);
+        if (revision !== version.current) return;
+        shownUser.current = userId;
+        setProfile(data);
       })
       .catch((cause) => {
         if (revision === version.current)
