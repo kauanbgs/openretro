@@ -27,6 +27,9 @@ type Installer = {
   url: string;
   version?: string;
   size?: number;
+  /** The Linux builds: the AppImage runs anywhere, the .deb suits Ubuntu. */
+  appImage?: string;
+  deb?: string;
 };
 // Resolves the latest Windows installer so the button downloads it directly.
 function useInstaller() {
@@ -53,11 +56,17 @@ function useInstaller() {
           const asset =
             assets.find((item) => /^OpenRetro-Setup\.exe$/i.test(item.name)) ??
             assets.find((item) => /_x64-setup\.exe$/i.test(item.name));
+          const appImage = assets.find((item) =>
+            /\.AppImage$/i.test(item.name),
+          );
+          const deb = assets.find((item) => /\.deb$/i.test(item.name));
           if (asset)
             setInstaller({
               url: asset.browser_download_url,
               version: release?.tag_name,
               size: asset.size,
+              appImage: appImage?.browser_download_url,
+              deb: deb?.browser_download_url,
             });
         },
       )
@@ -66,11 +75,12 @@ function useInstaller() {
   }, []);
   return installer;
 }
-type Platform = "windows" | "mobile" | "other";
+type Platform = "windows" | "linux" | "mobile" | "other";
 function detectPlatform(): Platform {
   const agent = navigator.userAgent;
   if (/Android|iPhone|iPad|iPod|Mobile/i.test(agent)) return "mobile";
   if (/Windows/i.test(agent)) return "windows";
+  if (/Linux|X11/i.test(agent)) return "linux";
   return "other";
 }
 declare global {
@@ -285,7 +295,9 @@ const faqs: {
   },
   {
     q: t("Does it run on Mac or Linux?"),
-    a: t("Not yet. OpenRetro runs on Windows 10 and 11, 64-bit."),
+    a: t(
+      "Linux, yes: there's an AppImage for any distribution and a .deb for Ubuntu and Debian. Mac isn't supported yet.",
+    ),
   },
 ];
 function formatSize(bytes?: number) {
@@ -357,6 +369,23 @@ function DownloadButton({
       </button>
     );
   }
+  if (platform === "linux")
+    return (
+      <a
+        className={`download ${compact ? "compact" : ""}`}
+        href={installer.appImage ?? `${REPO}/releases/latest`}
+        onClick={() =>
+          track("file_download", {
+            where,
+            version: installer.version,
+            file_name: "AppImage",
+          })
+        }
+      >
+        <Download size={compact ? 15 : 18} />
+        {t(compact ? "Download" : "Download for Linux")}
+      </a>
+    );
   return (
     <a
       className={`download ${compact ? "compact" : ""}`}
@@ -394,8 +423,18 @@ function DownloadNote({
     return (
       <p className="download-note">
         {t(
-          "OpenRetro runs on Windows 10 and 11. Mac and Linux aren't supported yet.",
+          "OpenRetro runs on Windows 10 and 11 and on Linux. Mac isn't supported yet.",
         )}
+      </p>
+    );
+  if (platform === "linux")
+    return (
+      <p className="download-note">
+        {t("Free for Linux. The AppImage runs on any distribution;")}{" "}
+        <a href={installer.deb ?? `${REPO}/releases/latest`}>
+          {t("get the .deb for Ubuntu and Debian")}
+        </a>
+        {"."}
       </p>
     );
   const size = formatSize(installer.size);
@@ -640,7 +679,7 @@ export function Website() {
             <h1>{t("All your retro games in one place, ready to play.")}</h1>
             <p className="lede">
               {t(
-                "OpenRetro is a free launcher for Windows. Add your games, press play, and it sets up the emulator for you. Friends can even join from their browser.",
+                "OpenRetro is a free launcher for Windows and Linux. Add your games, press play, and it sets up the emulator for you. Friends can even join from their browser.",
               )}
             </p>
             <div className="hero-action">

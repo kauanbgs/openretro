@@ -1,21 +1,8 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import {
-  Check,
-  Clock3,
-  Copy,
-  Download,
-  Gamepad2,
-  LockKeyhole,
-  UserPlus,
-} from "lucide-react";
+import { Check, Copy, Download, Gamepad2, LockKeyhole } from "lucide-react";
 import partyUrl from "../../../src-tauri/src/remote_play/party-url.txt?raw";
 import { avatarArt } from "../../../shared/accountAvatarArt";
-import {
-  PROFILE_BANNERS,
-  PROFILE_THEMES,
-  USERNAME_PATTERN,
-  safeLook,
-} from "../../../shared/profileCosmetics";
+import { USERNAME_PATTERN, safeLook } from "../../../shared/profileCosmetics";
 import { language, t } from "../i18n";
 import { LanguagePicker } from "../LanguagePicker";
 
@@ -187,8 +174,6 @@ export function ProfilePage() {
   );
   const totalSeconds =
     profile?.recentGames.reduce((sum, game) => sum + game.playSeconds, 0) ?? 0;
-  const label = (list: typeof PROFILE_THEMES, id: string) =>
-    list.find((item) => item.id === id)?.label[language] ?? id;
 
   return (
     <div
@@ -220,7 +205,7 @@ export function ProfilePage() {
           </p>
         )}
         {state.kind === "error" && (
-          <section className="pp-card pp-empty" role="alert">
+          <section className="pp-panel pp-empty" role="alert">
             <h1>{t("We couldn't load this profile")}</h1>
             <p>{t("Check your connection and try again.")}</p>
             <button className="pp-button" onClick={() => location.reload()}>
@@ -229,7 +214,7 @@ export function ProfilePage() {
           </section>
         )}
         {state.kind === "missing" && (
-          <section className="pp-card pp-empty">
+          <section className="pp-panel pp-empty">
             <Gamepad2 size={40} aria-hidden="true" />
             <h1>{username ? t("Profile not found") : t("Page not found")}</h1>
             <p>
@@ -244,33 +229,37 @@ export function ProfilePage() {
         )}
         {profile && (
           <>
-            <section className="pp-hero" aria-label={profile.displayName}>
-              {(bannerSrc || look.banner !== "cover" || !backgroundSrc) && (
-                <span
-                  className={`pf-banner${bannerSrc || look.banner === "cover" ? "" : ` pf-banner-${look.banner}`}`}
-                  aria-hidden="true"
-                >
-                  {bannerSrc && (
-                    <img className="pf-banner-image" src={bannerSrc} alt="" />
-                  )}
-                  {!bannerSrc && look.banner === "cover" && featured?.cover && (
-                    <img
-                      className="pf-banner-art"
-                      src={featured.cover}
-                      alt=""
-                      referrerPolicy="no-referrer"
-                      onError={(e) => {
-                        e.currentTarget.style.display = "none";
-                      }}
-                    />
-                  )}
-                </span>
-              )}
+            <section className="pp-head" aria-label={profile.displayName}>
+              <div className="pp-strip">
+                {(bannerSrc || look.banner !== "cover" || !backgroundSrc) && (
+                  <span
+                    className={`pf-banner${bannerSrc || look.banner === "cover" ? "" : ` pf-banner-${look.banner}`}`}
+                    aria-hidden="true"
+                  >
+                    {bannerSrc && (
+                      <img className="pf-banner-image" src={bannerSrc} alt="" />
+                    )}
+                    {!bannerSrc &&
+                      look.banner === "cover" &&
+                      featured?.cover && (
+                        <img
+                          className="pf-banner-art"
+                          src={featured.cover}
+                          alt=""
+                          referrerPolicy="no-referrer"
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                          }}
+                        />
+                      )}
+                  </span>
+                )}
+              </div>
               <div className="pp-identity">
                 <Avatar
                   avatar={profile.avatar}
                   image={media(profile.avatarImage)}
-                  size={128}
+                  size={152}
                 />
                 <div className="pp-name">
                   <h1>{profile.displayName}</h1>
@@ -286,33 +275,80 @@ export function ProfilePage() {
             </section>
 
             <div className="pp-grid">
-              <section className="pp-card pp-games">
-                <div className="pp-card-title">
-                  <h2>{t("Recently played")}</h2>
-                  {profile.historyVisible ? (
-                    <span>{profile.recentGames.length}</span>
-                  ) : (
-                    <LockKeyhole size={15} aria-label={t("Private")} />
-                  )}
-                </div>
-                {!profile.historyVisible ? (
-                  <div className="pp-empty-inline">
-                    <LockKeyhole size={24} aria-hidden="true" />
-                    <p>{t("This player keeps their recent games private.")}</p>
+              <div className="pp-column">
+                {profile.historyVisible && featured && (
+                  <section className="pp-panel pp-showcase">
+                    <h2 className="pp-panel-title">
+                      {t("Most played lately")}
+                    </h2>
+                    <div className="pp-showcase-body">
+                      {featured.cover && (
+                        <img
+                          className="pp-showcase-glow"
+                          src={featured.cover}
+                          alt=""
+                          aria-hidden="true"
+                          referrerPolicy="no-referrer"
+                        />
+                      )}
+                      <div className="pp-cover is-large">
+                        <Gamepad2 size={40} aria-hidden="true" />
+                        {featured.cover && (
+                          <img
+                            src={featured.cover}
+                            alt=""
+                            referrerPolicy="no-referrer"
+                            onError={(e) => {
+                              e.currentTarget.style.display = "none";
+                            }}
+                          />
+                        )}
+                      </div>
+                      <div className="pp-showcase-text">
+                        <h3>{featured.title}</h3>
+                        <p>{featured.console}</p>
+                        <dl>
+                          {featured.playSeconds >= 60 && (
+                            <div>
+                              <dt>{t("Time played")}</dt>
+                              <dd>{duration(featured.playSeconds)}</dd>
+                            </div>
+                          )}
+                          <div>
+                            <dt>{t("Last played")}</dt>
+                            <dd>{date(featured.lastPlayedAt)}</dd>
+                          </div>
+                        </dl>
+                      </div>
+                    </div>
+                  </section>
+                )}
+
+                <section className="pp-panel">
+                  <div className="pp-panel-title">
+                    <h2>{t("Recently played")}</h2>
+                    {!profile.historyVisible ? (
+                      <LockKeyhole size={15} aria-label={t("Private")} />
+                    ) : totalSeconds >= 60 ? (
+                      <span>
+                        {t("{time} played recently", {
+                          time: duration(totalSeconds),
+                        })}
+                      </span>
+                    ) : null}
                   </div>
-                ) : profile.recentGames.length ? (
-                  <>
-                    <p className="pp-total">
-                      <Clock3 size={14} aria-hidden="true" />
-                      {t("{time} played recently", {
-                        time: duration(totalSeconds),
-                      })}
-                    </p>
+                  {!profile.historyVisible ? (
+                    <div className="pp-empty-inline">
+                      <p>
+                        {t("This player keeps their recent games private.")}
+                      </p>
+                    </div>
+                  ) : profile.recentGames.length ? (
                     <ol className="pp-game-list">
                       {profile.recentGames.map((game) => (
                         <li key={`${game.title}\n${game.console}`}>
                           <div className="pp-cover">
-                            <Gamepad2 size={26} aria-hidden="true" />
+                            <Gamepad2 size={22} aria-hidden="true" />
                             {game.cover && (
                               <img
                                 src={game.cover}
@@ -325,69 +361,58 @@ export function ProfilePage() {
                               />
                             )}
                           </div>
-                          <div>
+                          <div className="pp-game-name">
                             <h3>{game.title}</h3>
                             <p>{game.console}</p>
-                            <small>
-                              {game.playSeconds >= 60 &&
-                                `${duration(game.playSeconds)} · `}
-                              {date(game.lastPlayedAt)}
-                            </small>
+                          </div>
+                          <div className="pp-game-time">
+                            {game.playSeconds >= 60 && (
+                              <strong>{duration(game.playSeconds)}</strong>
+                            )}
+                            <span>{date(game.lastPlayedAt)}</span>
                           </div>
                         </li>
                       ))}
                     </ol>
-                  </>
-                ) : (
-                  <div className="pp-empty-inline">
-                    <Gamepad2 size={24} aria-hidden="true" />
-                    <p>{t("No recent games yet.")}</p>
-                  </div>
-                )}
-              </section>
+                  ) : (
+                    <div className="pp-empty-inline">
+                      <p>{t("No recent games yet.")}</p>
+                    </div>
+                  )}
+                </section>
+              </div>
 
-              <aside className="pp-card pp-add">
-                <UserPlus size={22} aria-hidden="true" />
-                <h2>{t("Play with {name}", { name: profile.displayName })}</h2>
-                <p>
-                  {t("In OpenRetro, open Friends and add this friend code:")}
-                </p>
-                <button
-                  className="pp-code"
-                  onClick={() =>
-                    void navigator.clipboard
-                      .writeText(profile.friendCode)
-                      .then(() => {
-                        setCopied(true);
-                        setTimeout(() => setCopied(false), 2000);
-                      })
-                  }
-                  aria-label={t("Copy friend code")}
-                >
-                  <span>{profile.friendCode}</span>
-                  {copied ? <Check size={16} /> : <Copy size={16} />}
-                </button>
-                <span className="pp-copied" role="status">
-                  {copied ? t("Copied") : ""}
-                </span>
-                <a className="pp-button" href="/">
-                  <Download size={16} />
-                  {t("Get OpenRetro for free")}
-                </a>
-                <dl className="pp-look">
-                  <div>
-                    <dt>{t("Theme")}</dt>
-                    <dd>{label(PROFILE_THEMES, look.theme)}</dd>
-                  </div>
-                  <div>
-                    <dt>{t("Banner")}</dt>
-                    <dd>
-                      {bannerSrc
-                        ? t("Their own picture")
-                        : label(PROFILE_BANNERS, look.banner)}
-                    </dd>
-                  </div>
-                </dl>
+              <aside className="pp-panel pp-add">
+                <h2 className="pp-panel-title">
+                  {t("Play with {name}", { name: profile.displayName })}
+                </h2>
+                <div className="pp-add-body">
+                  <p>
+                    {t("In OpenRetro, open Friends and add this friend code:")}
+                  </p>
+                  <button
+                    className="pp-code"
+                    onClick={() =>
+                      void navigator.clipboard
+                        .writeText(profile.friendCode)
+                        .then(() => {
+                          setCopied(true);
+                          setTimeout(() => setCopied(false), 2000);
+                        })
+                    }
+                    aria-label={t("Copy friend code")}
+                  >
+                    <span>{profile.friendCode}</span>
+                    {copied ? <Check size={16} /> : <Copy size={16} />}
+                  </button>
+                  <span className="pp-copied" role="status">
+                    {copied ? t("Copied") : ""}
+                  </span>
+                  <a className="pp-button is-wide" href="/">
+                    <Download size={16} />
+                    {t("Get OpenRetro for free")}
+                  </a>
+                </div>
               </aside>
             </div>
           </>

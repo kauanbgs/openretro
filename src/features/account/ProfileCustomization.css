@@ -106,9 +106,6 @@
 .user-profile .pf-themed .profile-member {
   color: var(--pf-muted);
 }
-.user-profile .pf-themed .profile-identity > .account-avatar {
-  box-shadow: 0 14px 30px -10px #000a;
-}
 .profile-bio {
   max-width: 60ch;
   margin: 12px 0 0;

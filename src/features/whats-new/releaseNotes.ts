@@ -572,11 +572,11 @@ export const releaseNotes: Record<string, ReleaseNote> = {
     closing: { pt: "Bom jogo!", en: "Have fun!", es: "¡Que te diviertas!" },
   },
   "1.5.0": {
-    date: "2026-12-01",
+    date: "2026-12-03",
     title: {
-      pt: "OpenRetro 1.5 - Agora também no Linux",
-      en: "OpenRetro 1.5 - Now on Linux too",
-      es: "OpenRetro 1.5 - Ahora también en Linux",
+      pt: "OpenRetro 1.5 - Linux e perfis públicos",
+      en: "OpenRetro 1.5 - Linux and public profiles",
+      es: "OpenRetro 1.5 - Linux y perfiles públicos",
     },
     banner: [
       {
@@ -591,12 +591,12 @@ export const releaseNotes: Record<string, ReleaseNote> = {
       },
       {
         art: "landscape",
-        lead: { pt: "Do mesmo", en: "The same", es: "Del mismo" },
-        strong: { pt: "jeito", en: "way", es: "modo" },
+        lead: { pt: "Seu", en: "Your", es: "Tu" },
+        strong: { pt: "perfil", en: "profile", es: "perfil" },
         text: {
-          pt: "Aperte Jogar e o jogo abre dentro do OpenRetro, como no Windows.",
-          en: "Press Play and the game opens inside OpenRetro, just like on Windows.",
-          es: "Pulsa Jugar y el juego se abre dentro de OpenRetro, como en Windows.",
+          pt: "Um link público com seu ícone, banner e fundo, do jeito que você quiser.",
+          en: "A public link with your own icon, banner and background, the way you like.",
+          es: "Un enlace público con tu icono, banner y fondo, como tú quieras.",
         },
       },
     ],
@@ -607,9 +607,9 @@ export const releaseNotes: Record<string, ReleaseNote> = {
         es: "¡Hola a todos! 🐧",
       },
       {
-        pt: "A 1.5 leva o OpenRetro para o Linux. No Windows nada muda: tudo continua como estava.",
-        en: "1.5 brings OpenRetro to Linux. Nothing changes on Windows: everything stays as it was.",
-        es: "La versión 1.5 lleva OpenRetro a Linux. En Windows no cambia nada: todo sigue igual.",
+        pt: "A 1.5 leva o OpenRetro para o Linux e dá a cada jogador um perfil público, que você monta com as suas próprias imagens.",
+        en: "1.5 brings OpenRetro to Linux and gives every player a public profile you dress up with your own pictures.",
+        es: "La versión 1.5 lleva OpenRetro a Linux y da a cada jugador un perfil público que decoras con tus propias imágenes.",
       },
       {
         pt: "O que chegou na 1.5:",
@@ -618,6 +618,30 @@ export const releaseNotes: Record<string, ReleaseNote> = {
       },
     ],
     highlights: [
+      {
+        title: {
+          pt: "Perfil público",
+          en: "Public profile",
+          es: "Perfil público",
+        },
+        text: {
+          pt: "seu perfil ganha um endereço, como openretro.com.br/profile/seu-nome, com descrição e os últimos jogos se você quiser mostrar. Abra pelo seu ícone e clique em Editar perfil.",
+          en: "your profile gets an address, like openretro.com.br/profile/your-name, with a description and your recent games if you choose to show them. Open it from your icon and click Edit profile.",
+          es: "tu perfil tiene una dirección, como openretro.com.br/profile/tu-nombre, con descripción y tus últimos juegos si quieres mostrarlos. Ábrelo desde tu icono y pulsa Editar perfil.",
+        },
+      },
+      {
+        title: {
+          pt: "Suas imagens",
+          en: "Your pictures",
+          es: "Tus imágenes",
+        },
+        text: {
+          pt: "envie uma foto para o ícone, um banner e um fundo que cobre o perfil, como na Steam. Os temas mudam as cores de destaque.",
+          en: "upload a photo for your icon, a banner and a background that covers your profile, like on Steam. Themes change the accent colours.",
+          es: "sube una foto para tu icono, un banner y un fondo que cubre tu perfil, como en Steam. Los temas cambian los colores de acento.",
+        },
+      },
       {
         title: {
           pt: "Aperte Jogar no Linux",

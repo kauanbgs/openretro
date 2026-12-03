@@ -68,8 +68,8 @@ export const pt: Record<string, string> = {
   "Not to play. You only sign in for friends, chat and Parties.":
     "Para jogar, não. Você só entra na conta para usar amigos, chat e Parties.",
   "Does it run on Mac or Linux?": "Funciona no Mac ou Linux?",
-  "Not yet. OpenRetro runs on Windows 10 and 11, 64-bit.":
-    "Ainda não. O OpenRetro funciona no Windows 10 e 11, de 64 bits.",
+  "Linux, yes: there's an AppImage for any distribution and a .deb for Ubuntu and Debian. Mac isn't supported yet.":
+    "No Linux, sim: tem um AppImage para qualquer distribuição e um .deb para Ubuntu e Debian. O Mac ainda não é compatível.",
   "OpenRetro home": "Início do OpenRetro",
   "Download OpenRetro on my PC": "Baixar o OpenRetro no meu PC",
   "Link copied": "Link copiado",
@@ -79,8 +79,12 @@ export const pt: Record<string, string> = {
   "Download for Windows": "Baixar para Windows",
   "OpenRetro is a Windows app. Send yourself the link and download it on your PC.":
     "O OpenRetro é um aplicativo para Windows. Envie o link para você e baixe no seu PC.",
-  "OpenRetro runs on Windows 10 and 11. Mac and Linux aren't supported yet.":
-    "O OpenRetro funciona no Windows 10 e 11. Mac e Linux ainda não são compatíveis.",
+  "OpenRetro runs on Windows 10 and 11 and on Linux. Mac isn't supported yet.":
+    "O OpenRetro funciona no Windows 10 e 11 e no Linux. O Mac ainda não é compatível.",
+  "Download for Linux": "Baixar para Linux",
+  "Free for Linux. The AppImage runs on any distribution;":
+    "Gratuito para Linux. O AppImage roda em qualquer distribuição;",
+  "get the .deb for Ubuntu and Debian": "baixe o .deb para Ubuntu e Debian",
   "Free for Windows 10 and 11": "Gratuito para Windows 10 e 11",
   " Version {version}.": " Versão {version}.",
   Close: "Fechar",
@@ -118,8 +122,8 @@ export const pt: Record<string, string> = {
   "OpenRetro on GitHub": "OpenRetro no GitHub",
   "All your retro games in one place, ready to play.":
     "Todos os seus jogos retrô em um só lugar, prontos para jogar.",
-  "OpenRetro is a free launcher for Windows. Add your games, press play, and it sets up the emulator for you. Friends can even join from their browser.":
-    "O OpenRetro é um launcher gratuito para Windows. Adicione seus jogos, aperte Jogar e ele configura o emulador para você. Seus amigos podem até entrar pelo navegador.",
+  "OpenRetro is a free launcher for Windows and Linux. Add your games, press play, and it sets up the emulator for you. Friends can even join from their browser.":
+    "O OpenRetro é um launcher gratuito para Windows e Linux. Adicione seus jogos, aperte Jogar e ele configura o emulador para você. Seus amigos podem até entrar pelo navegador.",
   "Supported systems": "Sistemas compatíveis",
   "Plays games from every system you grew up with":
     "Jogue nos sistemas que fizeram parte da sua infância",
@@ -146,10 +150,10 @@ export const pt: Record<string, string> = {
   "Credits and licenses": "Créditos e licenças",
   "OpenRetro doesn't include or distribute games. Game artwork belongs to its respective owners.":
     "O OpenRetro não inclui nem distribui jogos. As imagens dos jogos pertencem aos seus respectivos donos.",
-  "OpenRetro: free retro game launcher for Windows":
-    "OpenRetro: launcher gratuito de jogos retrô para Windows",
-  "OpenRetro is a free, open-source launcher for retro games on Windows. One library from NES to PlayStation 3, emulators set up for you, and online Parties your friends join from the browser.":
-    "O OpenRetro é um launcher gratuito e de código aberto para jogos retrô no Windows. Uma biblioteca do NES ao PlayStation 3, emuladores configurados para você e Parties online para seus amigos entrarem pelo navegador.",
+  "OpenRetro: free retro game launcher for Windows and Linux":
+    "OpenRetro: launcher gratuito de jogos retrô para Windows e Linux",
+  "OpenRetro is a free, open-source launcher for retro games on Windows and Linux. One library from NES to PlayStation 3, emulators set up for you, and online Parties your friends join from the browser.":
+    "O OpenRetro é um launcher gratuito e de código aberto para jogos retrô no Windows e no Linux. Uma biblioteca do NES ao PlayStation 3, emuladores configurados para você e Parties online para seus amigos entrarem pelo navegador.",
   "Automatic (system language)": "Automático (idioma do sistema)",
   Language: "Idioma",
   "Page not found · OpenRetro": "Página não encontrada · OpenRetro",
@@ -182,9 +186,9 @@ export const pt: Record<string, string> = {
   "Copy friend code": "Copiar código de amigo",
   Copied: "Copiado",
   "Get OpenRetro for free": "Baixe o OpenRetro grátis",
-  Theme: "Tema",
-  Banner: "Banner",
-  "Their own picture": "Imagem própria",
+  "Most played lately": "Mais jogado ultimamente",
+  "Time played": "Tempo de jogo",
+  "Last played": "Jogado pela última vez",
   "{hours} h {minutes} min": "{hours} h {minutes} min",
   "{minutes} min": "{minutes} min",
 };
@@ -257,8 +261,8 @@ export const es: Record<string, string> = {
   "Not to play. You only sign in for friends, chat and Parties.":
     "Para jugar, no. Solo necesitas iniciar sesión para amigos, chat y Parties.",
   "Does it run on Mac or Linux?": "¿Funciona en Mac o Linux?",
-  "Not yet. OpenRetro runs on Windows 10 and 11, 64-bit.":
-    "Todavía no. OpenRetro funciona en Windows 10 y 11 de 64 bits.",
+  "Linux, yes: there's an AppImage for any distribution and a .deb for Ubuntu and Debian. Mac isn't supported yet.":
+    "En Linux, sí: hay un AppImage para cualquier distribución y un .deb para Ubuntu y Debian. Mac todavía no es compatible.",
   "OpenRetro home": "Inicio de OpenRetro",
   "Download OpenRetro on my PC": "Descargar OpenRetro en mi PC",
   "Link copied": "Enlace copiado",
@@ -268,8 +272,12 @@ export const es: Record<string, string> = {
   "Download for Windows": "Descargar para Windows",
   "OpenRetro is a Windows app. Send yourself the link and download it on your PC.":
     "OpenRetro es una aplicación para Windows. Envíate el enlace y descárgala en tu PC.",
-  "OpenRetro runs on Windows 10 and 11. Mac and Linux aren't supported yet.":
-    "OpenRetro funciona en Windows 10 y 11. Mac y Linux todavía no son compatibles.",
+  "OpenRetro runs on Windows 10 and 11 and on Linux. Mac isn't supported yet.":
+    "OpenRetro funciona en Windows 10 y 11 y en Linux. Mac todavía no es compatible.",
+  "Download for Linux": "Descargar para Linux",
+  "Free for Linux. The AppImage runs on any distribution;":
+    "Gratis para Linux. El AppImage funciona en cualquier distribución;",
+  "get the .deb for Ubuntu and Debian": "descarga el .deb para Ubuntu y Debian",
   "Free for Windows 10 and 11": "Gratis para Windows 10 y 11",
   " Version {version}.": " Versión {version}.",
   Close: "Cerrar",
@@ -307,8 +315,8 @@ export const es: Record<string, string> = {
   "OpenRetro on GitHub": "OpenRetro en GitHub",
   "All your retro games in one place, ready to play.":
     "Todos tus juegos retro en un solo lugar, listos para jugar.",
-  "OpenRetro is a free launcher for Windows. Add your games, press play, and it sets up the emulator for you. Friends can even join from their browser.":
-    "OpenRetro es un lanzador gratuito para Windows. Añade tus juegos, pulsa Jugar y configura el emulador por ti. Tus amigos pueden unirse desde el navegador.",
+  "OpenRetro is a free launcher for Windows and Linux. Add your games, press play, and it sets up the emulator for you. Friends can even join from their browser.":
+    "OpenRetro es un lanzador gratuito para Windows y Linux. Añade tus juegos, pulsa Jugar y configura el emulador por ti. Tus amigos pueden unirse desde el navegador.",
   "Supported systems": "Sistemas compatibles",
   "Plays games from every system you grew up with":
     "Juega a los sistemas con los que creciste",
@@ -335,10 +343,10 @@ export const es: Record<string, string> = {
   "Credits and licenses": "Créditos y licencias",
   "OpenRetro doesn't include or distribute games. Game artwork belongs to its respective owners.":
     "OpenRetro no incluye ni distribuye juegos. Las imágenes de los juegos pertenecen a sus respectivos propietarios.",
-  "OpenRetro: free retro game launcher for Windows":
-    "OpenRetro: lanzador gratuito de juegos retro para Windows",
-  "OpenRetro is a free, open-source launcher for retro games on Windows. One library from NES to PlayStation 3, emulators set up for you, and online Parties your friends join from the browser.":
-    "OpenRetro es un lanzador gratuito y de código abierto para juegos retro en Windows. Una biblioteca desde NES hasta PlayStation 3, emuladores configurados para ti y Parties en línea a las que tus amigos se unen desde el navegador.",
+  "OpenRetro: free retro game launcher for Windows and Linux":
+    "OpenRetro: lanzador gratuito de juegos retro para Windows y Linux",
+  "OpenRetro is a free, open-source launcher for retro games on Windows and Linux. One library from NES to PlayStation 3, emulators set up for you, and online Parties your friends join from the browser.":
+    "OpenRetro es un lanzador gratuito y de código abierto para juegos retro en Windows y Linux. Una biblioteca desde NES hasta PlayStation 3, emuladores configurados para ti y Parties en línea a las que tus amigos se unen desde el navegador.",
   "Automatic (system language)": "Automático (idioma del sistema)",
   Language: "Idioma",
   "Page not found · OpenRetro": "Página no encontrada · OpenRetro",
@@ -371,9 +379,9 @@ export const es: Record<string, string> = {
   "Copy friend code": "Copiar código de amigo",
   Copied: "Copiado",
   "Get OpenRetro for free": "Descarga OpenRetro gratis",
-  Theme: "Tema",
-  Banner: "Banner",
-  "Their own picture": "Imagen propia",
+  "Most played lately": "Más jugado últimamente",
+  "Time played": "Tiempo de juego",
+  "Last played": "Jugado por última vez",
   "{hours} h {minutes} min": "{hours} h {minutes} min",
   "{minutes} min": "{minutes} min",
 };
