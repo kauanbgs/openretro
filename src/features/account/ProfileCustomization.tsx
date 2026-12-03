@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 import {
   BIO_LIMIT,
-  PROFILE_BANNERS,
   PROFILE_THEMES,
   USERNAME_PATTERN,
   profileUrl,
@@ -41,7 +40,6 @@ export const draftFrom = (user: AccountUser): ProfileDraft => ({
   username: user.username ?? "",
   bio: user.bio ?? "",
   theme: user.theme ?? "classic",
-  banner: user.banner ?? "cover",
 });
 
 function Picker({
@@ -128,11 +126,7 @@ function OwnPicture({
             </button>
           )}
         </div>
-        <small>
-          {src && kind === "banner"
-            ? t("Sua imagem está no lugar das opções abaixo.")
-            : help}
-        </small>
+        <small>{help}</small>
       </div>
       <input
         ref={input}
@@ -149,7 +143,7 @@ function OwnPicture({
   );
 }
 
-/** Steam-style profile editor: address, description, theme, banner, background. */
+/** Steam-style profile editor: address, description, theme, background. */
 export function ProfileCustomization({
   user,
   draft,
@@ -336,21 +330,6 @@ export function ProfileCustomization({
               background: `linear-gradient(135deg, #191919 55%, ${item.swatch[1]} 55%)`,
             }}
           />
-        )}
-      />
-      <Picker
-        label={t("Banner")}
-        items={PROFILE_BANNERS}
-        value={draft.banner}
-        onChange={(banner) => set({ banner })}
-        own={own(
-          "banner",
-          t("Uma imagem larga. Ela é cortada em 1500 × 500 pixels."),
-        )}
-        swatch={(item) => (
-          <span className={`pf-swatch pf-theme-${draft.theme}`}>
-            <span className={`pf-banner pf-banner-${item.id}`} />
-          </span>
         )}
       />
       <fieldset className="pc-field">

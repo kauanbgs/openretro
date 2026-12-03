@@ -559,7 +559,6 @@ export async function accountRoute(request, env, url) {
             "username",
             "bio",
             "theme",
-            "banner",
             "publicProfile",
             "publicHistory",
           ].includes(key),
@@ -602,7 +601,7 @@ export async function accountRoute(request, env, url) {
     // An empty bio is stored as NULL, so it needs its own flag.
     const bio = "bio" in patch ? chosenBio(patch.bio) : null;
     const look = Object.fromEntries(
-      ["theme", "banner"].map((kind) => [
+      ["theme"].map((kind) => [
         kind,
         kind in patch ? chosenCosmetic(kind, patch[kind]) : null,
       ]),
@@ -626,7 +625,6 @@ export async function accountRoute(request, env, url) {
       avatar = COALESCE(?, avatar), discoverable = COALESCE(?, discoverable), share_history = COALESCE(?, share_history),
       email_alerts = COALESCE(?, email_alerts), username = COALESCE(?, username),
       bio = CASE WHEN ? THEN ? ELSE bio END, profile_theme = COALESCE(?, profile_theme),
-      profile_banner = COALESCE(?, profile_banner),
       public_profile = COALESCE(?, public_profile), public_history = COALESCE(?, public_history)
       WHERE id = ? AND NOT EXISTS (SELECT 1 FROM users other WHERE other.friend_code = ? AND other.id <> ?)
       AND NOT EXISTS (SELECT 1 FROM users other WHERE other.username = ? AND other.id <> ?) RETURNING *`,
@@ -644,7 +642,6 @@ export async function accountRoute(request, env, url) {
         Number("bio" in patch),
         bio,
         look.theme,
-        look.banner,
         "publicProfile" in patch ? Number(patch.publicProfile) : null,
         "publicHistory" in patch ? Number(patch.publicHistory) : null,
         user.id,

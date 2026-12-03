@@ -17,12 +17,12 @@ describe("profile pictures", () => {
   });
   it("crops pictures to fill their space", () => {
     expect(
-      placement({ width: 1000, height: 1000 }, IMAGE_SPECS.banner),
+      placement({ width: 1000, height: 1000 }, IMAGE_SPECS.background),
     ).toEqual({
       x: 0,
-      y: -500,
-      width: 1500,
-      height: 1500,
+      y: -420,
+      width: 1920,
+      height: 1920,
     });
     expect(placement({ width: 1000, height: 500 }, IMAGE_SPECS.avatar)).toEqual(
       {

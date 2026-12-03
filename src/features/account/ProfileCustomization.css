@@ -158,11 +158,6 @@
   background: var(--bg);
   color: var(--muted);
 }
-.pc-own.is-banner .pc-own-preview {
-  width: 120px;
-  height: 40px;
-  border-radius: 7px;
-}
 .pc-own.is-background .pc-own-preview {
   width: 96px;
   height: 54px;

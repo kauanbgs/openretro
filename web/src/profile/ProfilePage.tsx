@@ -20,10 +20,8 @@ interface PublicProfile {
   avatar: number;
   bio: string | null;
   theme: string;
-  banner: string;
-  /** The player's own pictures (/media/<key>), shown instead of the presets. */
+  /** The player's own pictures (/media/<key>). */
   avatarImage: string | null;
-  bannerImage: string | null;
   backgroundImage: string | null;
   createdAt: number;
   historyVisible: boolean;
@@ -165,7 +163,6 @@ export function ProfilePage() {
   }, [profile, state.kind]);
 
   const look = safeLook(profile);
-  const bannerSrc = media(profile?.bannerImage);
   const backgroundSrc = media(profile?.backgroundImage);
   const featured = profile?.recentGames.reduce<RecentGame | null>(
     (best, game) =>
@@ -230,31 +227,6 @@ export function ProfilePage() {
         {profile && (
           <>
             <section className="pp-head" aria-label={profile.displayName}>
-              <div className="pp-strip">
-                {(bannerSrc || look.banner !== "cover" || !backgroundSrc) && (
-                  <span
-                    className={`pf-banner${bannerSrc || look.banner === "cover" ? "" : ` pf-banner-${look.banner}`}`}
-                    aria-hidden="true"
-                  >
-                    {bannerSrc && (
-                      <img className="pf-banner-image" src={bannerSrc} alt="" />
-                    )}
-                    {!bannerSrc &&
-                      look.banner === "cover" &&
-                      featured?.cover && (
-                        <img
-                          className="pf-banner-art"
-                          src={featured.cover}
-                          alt=""
-                          referrerPolicy="no-referrer"
-                          onError={(e) => {
-                            e.currentTarget.style.display = "none";
-                          }}
-                        />
-                      )}
-                  </span>
-                )}
-              </div>
               <div className="pp-identity">
                 <Avatar
                   avatar={profile.avatar}

@@ -1,4 +1,4 @@
-// Players' own pictures: icon, profile banner and profile background.
+// Players' own pictures: icon and profile background.
 //
 // The app resizes and re-encodes every picture before sending it
 // (src/services/profileImages.ts). The server still checks the format from
@@ -9,7 +9,6 @@ import { quota } from "./limits.mjs";
 
 export const IMAGE_KINDS = {
   avatar: { maxBytes: 200_000, maxWidth: 1024, maxHeight: 1024 },
-  banner: { maxBytes: 600_000, maxWidth: 2400, maxHeight: 1200 },
   background: { maxBytes: 1_000_000, maxWidth: 2560, maxHeight: 1600 },
 };
 const KEY = /^[0-9a-f]{32}$/;
@@ -18,7 +17,6 @@ export const mediaPath = (key) => (key && KEY.test(key) ? `/media/${key}` : null
 /** The picture fields every view of a player sends. */
 export const imageViews = (row) => ({
   avatarImage: mediaPath(row.avatar_image),
-  bannerImage: mediaPath(row.banner_image),
   backgroundImage: mediaPath(row.background_image),
 });
 

@@ -2651,7 +2651,6 @@ export const en: Record<string, string> = {
   Descrição: "Description",
   "Conte quais jogos você curte, seu console favorito…":
     "Tell people which games you like, your favorite console…",
-  Banner: "Banner",
   "Fundo do perfil": "Profile background",
   "Use de 3 a 20 letras, números ou _ no nome de usuário.":
     "Use 3 to 20 letters, numbers or _ in the username.",
@@ -2663,14 +2662,10 @@ export const en: Record<string, string> = {
     "Use up to 200 characters in the description, without control characters.",
   "Trocar imagem": "Change picture",
   "Enviar minha imagem": "Upload my picture",
-  "Sua imagem está no lugar das opções abaixo.":
-    "Your picture is used instead of the options below.",
   "Imagem salva.": "Picture saved.",
   Ícone: "Icon",
   "Uma foto ou imagem quadrada. No lugar do ícone, para todo mundo.":
     "A square photo or picture. Shown instead of your icon, to everyone.",
-  "Uma imagem larga. Ela é cortada em 1500 × 500 pixels.":
-    "A wide picture. It is cropped to 1500 × 500 pixels.",
   "Uma imagem grande atrás do perfil, como na Steam. Onde ela acaba, o fundo escurece até o cinza.":
     "A large picture behind your profile, like on Steam. Where it ends, it fades into the gray.",
   "Escolha uma imagem PNG, JPEG, WebP ou GIF.":

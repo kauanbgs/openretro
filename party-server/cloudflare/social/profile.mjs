@@ -17,17 +17,6 @@ export const PROFILE_THEMES = [
   "handheld",
   "paper",
 ];
-export const PROFILE_BANNERS = [
-  "cover",
-  "dusk",
-  "grid",
-  "stars",
-  "aurora",
-  "pixels",
-  "lava",
-  "circuit",
-  "waves",
-];
 /** Names a profile URL cannot take. The migration (0015) skips them too. */
 export const RESERVED_USERNAMES = new Set([
   "jogador",
@@ -85,7 +74,7 @@ export function chosenBio(value) {
   return bio || null;
 }
 export function chosenCosmetic(kind, value) {
-  const list = { theme: PROFILE_THEMES, banner: PROFILE_BANNERS }[kind];
+  const list = { theme: PROFILE_THEMES }[kind];
   if (!list.includes(value))
     throw new AccountError(400, "Escolha uma das opções do OpenRetro.");
   return value;
@@ -98,7 +87,6 @@ export function profileLook(row) {
     username: row.username ?? null,
     bio: row.bio ?? null,
     theme: known(PROFILE_THEMES, row.profile_theme),
-    banner: known(PROFILE_BANNERS, row.profile_banner),
   };
 }
 
@@ -142,8 +130,8 @@ export async function publicProfileRoute(request, env, url, { db, now }) {
   const row = await db
     .prepare(
       `SELECT id, username, display_name, friend_code, avatar, bio, profile_theme,
-      profile_banner, public_history, share_history, created_at,
-      avatar_image, banner_image, background_image FROM users WHERE username = ? AND public_profile = 1 AND display_name IS NOT NULL`,
+      public_history, share_history, created_at,
+      avatar_image, background_image FROM users WHERE username = ? AND public_profile = 1 AND display_name IS NOT NULL`,
     )
     .bind(name)
     .first();

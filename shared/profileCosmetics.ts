@@ -1,5 +1,5 @@
 // The looks a player can give their profile, like a Steam profile: a theme
-// (the accent colours) and a banner (the art behind the name).
+// (the accent colours).
 // Drawn by shared/profileCosmetics.css, in the app and on openretro.com.br.
 //
 // The ids are stored by the server (party-server/cloudflare/social/profile.mjs);
@@ -63,65 +63,11 @@ export const PROFILE_THEMES: Cosmetic[] = [
   },
 ];
 
-export const PROFILE_BANNERS: Cosmetic[] = [
-  {
-    id: "cover",
-    label: {
-      "pt-BR": "Jogo mais jogado",
-      en: "Most played game",
-      es: "Juego más jugado",
-    },
-    swatch: ["#2a2f4a", "#59607d"],
-  },
-  {
-    id: "dusk",
-    label: { "pt-BR": "Crepúsculo", en: "Dusk", es: "Crepúsculo" },
-    swatch: ["#ff7e5f", "#6a3093"],
-  },
-  {
-    id: "grid",
-    label: { "pt-BR": "Grade neon", en: "Neon grid", es: "Rejilla neón" },
-    swatch: ["#1a0b3d", "#ff4fd8"],
-  },
-  {
-    id: "stars",
-    label: { "pt-BR": "Estrelas", en: "Stars", es: "Estrellas" },
-    swatch: ["#060818", "#c9d6ff"],
-  },
-  {
-    id: "aurora",
-    label: { "pt-BR": "Aurora", en: "Aurora", es: "Aurora" },
-    swatch: ["#0b3d3a", "#7f5cff"],
-  },
-  {
-    id: "pixels",
-    label: { "pt-BR": "Pixels", en: "Pixels", es: "Píxeles" },
-    swatch: ["#3d7bff", "#ffd84d"],
-  },
-  {
-    id: "lava",
-    label: { "pt-BR": "Lava", en: "Lava", es: "Lava" },
-    swatch: ["#3b0a0a", "#ff6a00"],
-  },
-  {
-    id: "circuit",
-    label: { "pt-BR": "Circuito", en: "Circuit", es: "Circuito" },
-    swatch: ["#04140f", "#29e59b"],
-  },
-  {
-    id: "waves",
-    label: { "pt-BR": "Ondas", en: "Waves", es: "Olas" },
-    swatch: ["#0a2a4a", "#5ee7df"],
-  },
-];
-
 export interface ProfileLook {
   theme: string;
-  banner: string;
 }
 export const DEFAULT_LOOK: ProfileLook = {
   theme: "classic",
-  banner: "cover",
 };
 const known = (list: Cosmetic[], id: string | null | undefined) =>
   list.some((item) => item.id === id) ? id! : list[0].id;
@@ -131,7 +77,6 @@ export function safeLook(
 ): ProfileLook {
   return {
     theme: known(PROFILE_THEMES, look?.theme),
-    banner: known(PROFILE_BANNERS, look?.banner),
   };
 }
 

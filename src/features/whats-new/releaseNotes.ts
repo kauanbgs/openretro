@@ -594,9 +594,9 @@ export const releaseNotes: Record<string, ReleaseNote> = {
         lead: { pt: "Seu", en: "Your", es: "Tu" },
         strong: { pt: "perfil", en: "profile", es: "perfil" },
         text: {
-          pt: "Um link público com seu ícone, banner e fundo, do jeito que você quiser.",
-          en: "A public link with your own icon, banner and background, the way you like.",
-          es: "Un enlace público con tu icono, banner y fondo, como tú quieras.",
+          pt: "Um link público com seu ícone e seu fundo, do jeito que você quiser.",
+          en: "A public link with your own icon and background, the way you like.",
+          es: "Un enlace público con tu icono y tu fondo, como tú quieras.",
         },
       },
     ],
@@ -637,9 +637,9 @@ export const releaseNotes: Record<string, ReleaseNote> = {
           es: "Tus imágenes",
         },
         text: {
-          pt: "envie uma foto para o ícone, um banner e um fundo que cobre o perfil, como na Steam. Os temas mudam as cores de destaque.",
-          en: "upload a photo for your icon, a banner and a background that covers your profile, like on Steam. Themes change the accent colours.",
-          es: "sube una foto para tu icono, un banner y un fondo que cubre tu perfil, como en Steam. Los temas cambian los colores de acento.",
+          pt: "envie uma foto para o ícone e um fundo que cobre o perfil, como na Steam. Os temas mudam as cores de destaque.",
+          en: "upload a photo for your icon and a background that covers your profile, like on Steam. Themes change the accent colours.",
+          es: "sube una foto para tu icono y un fondo que cubre tu perfil, como en Steam. Los temas cambian los colores de acento.",
         },
       },
       {

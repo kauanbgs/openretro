@@ -57,8 +57,6 @@ export interface UserProfileData extends PublicPerson {
   username?: string | null;
   bio?: string | null;
   theme?: string;
-  banner?: string;
-  bannerImage?: string | null;
   backgroundImage?: string | null;
   historyVisible: boolean;
   recentGames: {

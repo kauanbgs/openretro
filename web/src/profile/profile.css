@@ -1,7 +1,7 @@
 /* Public profile page (/profile/<username>).
  *
- * Built like a game-store profile page: a banner strip, a square avatar
- * sitting on its edge, then flat panels with a title strip. Corners stay
+ * Built like a game-store profile page: a square avatar and the name, then
+ * flat panels with a title strip. Corners stay
  * small (2-4px). The page is the system's gray; the player's theme
  * (shared/profileCosmetics.css) only colours the accents. */
 .pp {
@@ -78,30 +78,12 @@
   text-align: center;
 }
 
-/* The head: banner strip, then the avatar half over its bottom edge. */
-.pp-head {
-  position: relative;
-}
-.pp-strip {
-  position: relative;
-  height: 220px;
-  overflow: hidden;
-  isolation: isolate;
-  border-radius: var(--pp-radius) var(--pp-radius) 0 0;
-}
-/* The banner fades out at the bottom, into the page or the background. */
-.pp-strip .pf-banner {
-  z-index: 0;
-  -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 98%);
-  mask-image: linear-gradient(180deg, #000 30%, transparent 98%);
-}
 .pp-identity {
   position: relative;
   display: flex;
-  align-items: flex-end;
-  gap: 24px;
-  margin-top: -84px;
-  padding: 0 24px;
+  align-items: center;
+  gap: 28px;
+  padding: 40px 0 8px;
 }
 .pp-avatar {
   display: inline-grid;
@@ -423,15 +405,11 @@ h2.pp-panel-title {
   .pp-main {
     padding: 0 14px 56px;
   }
-  .pp-strip {
-    height: 150px;
-  }
   .pp-identity {
     flex-direction: column;
     align-items: flex-start;
     gap: 16px;
-    margin-top: -64px;
-    padding: 0 8px;
+    padding: 24px 0 4px;
   }
   .pp-identity .pp-avatar {
     width: 112px !important;

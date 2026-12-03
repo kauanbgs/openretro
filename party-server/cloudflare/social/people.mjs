@@ -55,7 +55,7 @@ export async function peopleRoute(request, env, url, { db, user, now }) {
     const person = view(result.results[0]);
     const self = person.id === user.id;
     const settings = await db
-      .prepare("SELECT share_history,created_at,username,bio,profile_theme,profile_banner,public_profile,banner_image,background_image FROM users WHERE id=?")
+      .prepare("SELECT share_history,created_at,username,bio,profile_theme,public_profile,background_image FROM users WHERE id=?")
       .bind(person.id)
       .first();
     const historyVisible =
@@ -76,7 +76,6 @@ export async function peopleRoute(request, env, url, { db, user, now }) {
         isSelf: self,
         createdAt: settings.created_at,
         ...profileLook(settings),
-        bannerImage: mediaPath(settings.banner_image),
         backgroundImage: mediaPath(settings.background_image),
         // Only a public profile has a page to link to.
         username: settings.public_profile ? (settings.username ?? null) : null,

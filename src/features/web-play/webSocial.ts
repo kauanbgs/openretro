@@ -396,7 +396,7 @@ const commands: Record<string, (args: Args) => Promise<unknown> | unknown> = {
 
   account_image: async ({ kind, image }) => {
     if (
-      !["avatar", "banner", "background"].includes(String(kind)) ||
+      !["avatar", "background"].includes(String(kind)) ||
       (image !== null &&
         (typeof image !== "string" || !/^[A-Za-z0-9+/]+={0,2}$/.test(image)))
     )

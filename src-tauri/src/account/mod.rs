@@ -104,20 +104,12 @@ pub struct ProfileLook {
     bio: Option<String>,
     #[serde(default = "default_theme")]
     theme: String,
-    #[serde(default = "default_banner")]
-    banner: String,
-    /// The player's own pictures (/media/<key>): a banner shown instead of
-    /// the preset, and a background behind the whole profile.
-    #[serde(default)]
-    banner_image: Option<String>,
+    /// The player's own background (/media/<key>), behind the whole profile.
     #[serde(default)]
     background_image: Option<String>,
 }
 fn default_theme() -> String {
     "classic".into()
-}
-fn default_banner() -> String {
-    "cover".into()
 }
 pub const BIO_LIMIT: usize = 200;
 /// A picture the account service serves: /media/ and a 32-digit hex key.
@@ -145,8 +137,6 @@ impl ProfileLook {
         self.username.as_deref().is_none_or(valid_username)
             && self.bio.as_deref().is_none_or(valid_bio)
             && valid_look_id(&self.theme)
-            && valid_look_id(&self.banner)
-            && valid_media(&self.banner_image)
             && valid_media(&self.background_image)
     }
 }
@@ -235,8 +225,6 @@ pub struct ProfilePatch {
     #[serde(skip_serializing_if = "Option::is_none")]
     theme: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    banner: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     public_profile: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     public_history: Option<bool>,
@@ -289,9 +277,10 @@ impl ProfilePatch {
                 ));
             }
         }
-        if [&self.theme, &self.banner]
-            .iter()
-            .any(|id| id.as_deref().is_some_and(|id| !valid_look_id(id)))
+        if self
+            .theme
+            .as_deref()
+            .is_some_and(|id| !valid_look_id(id))
         {
             return Err(AccountError::new(
                 "invalid",
@@ -309,7 +298,6 @@ impl ProfilePatch {
             && self.username.is_none()
             && self.bio.is_none()
             && self.theme.is_none()
-            && self.banner.is_none()
             && self.public_profile.is_none()
             && self.public_history.is_none()
         {
@@ -724,14 +712,14 @@ pub fn account_open_privacy() -> AccountResult<()> {
     open_external(&url)
 }
 /// Sets (image, base64 PNG/JPEG/WebP the app already resized) or removes
-/// (no image) the player's own picture for their icon, banner or profile background.
+/// (no image) the player's own picture for their icon or profile background.
 #[tauri::command]
 pub async fn account_image(
     kind: String,
     image: Option<String>,
     gate: tauri::State<'_, AccountGate>,
 ) -> AccountResult<SessionView> {
-    if !["avatar", "banner", "background"].contains(&kind.as_str())
+    if !["avatar", "background"].contains(&kind.as_str())
         || image.as_ref().is_some_and(|data| {
             data.is_empty()
                 || data.len() > 1_400_000

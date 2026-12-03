@@ -1,10 +1,10 @@
-// Players' own pictures for their icon, profile banner and profile background.
+// Players' own pictures for their icon and profile background.
 // Every picture is resized and re-encoded here before upload, so what the
 // server stores is a small, plain image (party-server/cloudflare/social/media.mjs
 // checks the same limits).
 import defaultOrigin from "../../src-tauri/src/remote_play/party-url.txt?raw";
 
-export type ImageKind = "avatar" | "banner" | "background";
+export type ImageKind = "avatar" | "background";
 interface Spec {
   width: number;
   height: number;
@@ -12,7 +12,6 @@ interface Spec {
 }
 export const IMAGE_SPECS: Record<ImageKind, Spec> = {
   avatar: { width: 512, height: 512, maxBytes: 200_000 },
-  banner: { width: 1500, height: 500, maxBytes: 600_000 },
   background: { width: 1920, height: 1080, maxBytes: 900_000 },
 };
 /** Files the picker offers; anything the browser can draw works. */

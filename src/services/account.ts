@@ -12,7 +12,6 @@ export interface AccountUser {
   avatar: number;
   /** The player's own icon picture (/media/<key>), shown instead of the preset. */
   avatarImage?: string | null;
-  bannerImage?: string | null;
   backgroundImage?: string | null;
   showPlaying: boolean;
   appearOffline: boolean;
@@ -23,7 +22,6 @@ export interface AccountUser {
   username?: string | null;
   bio?: string | null;
   theme?: string;
-  banner?: string;
   publicProfile?: boolean;
   publicHistory?: boolean;
   createdAt: number;
@@ -52,7 +50,6 @@ export interface AccountPatch {
   username?: string;
   bio?: string;
   theme?: string;
-  banner?: string;
   publicProfile?: boolean;
   publicHistory?: boolean;
 }
@@ -133,7 +130,7 @@ export interface AccountApi {
   openProfile(username: string): Promise<void>;
   /** Sets the player's own picture (base64 from profileImages.ts), or removes it. */
   image(
-    kind: "avatar" | "banner" | "background",
+    kind: "avatar" | "background",
     image: string | null,
   ): Promise<AccountSession>;
 }
