@@ -525,6 +525,7 @@ export function App() {
           >
             <AccountAvatar
               avatar={account?.avatar}
+              image={account?.avatarImage}
               size={36}
               status={
                 !account

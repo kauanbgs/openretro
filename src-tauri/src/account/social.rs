@@ -76,6 +76,8 @@ pub struct Friend {
     friend_code: String,
     #[serde(default)]
     avatar: u8,
+    #[serde(default)]
+    avatar_image: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     presence: Option<PresenceView>,
 }
@@ -138,6 +140,7 @@ impl Friends {
                                 .is_some_and(|s| s.chars().count() > 24)
                             || f.friend_code.len() > 64
                             || f.avatar >= super::AVATARS
+                            || !super::valid_media(&f.avatar_image)
                             || f.presence.as_ref().is_some_and(|p| !p.valid())
                     })
             })

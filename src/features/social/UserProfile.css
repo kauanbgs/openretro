@@ -466,3 +466,39 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* The player's own background, like a Steam profile: it fills the width
+ * behind the profile and, where the picture ends, fades into the page. */
+.user-profile.has-background {
+  position: relative;
+  isolation: isolate;
+}
+.profile-background {
+  position: absolute;
+  top: 58px;
+  right: 0;
+  left: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.profile-background img {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 560px;
+  object-fit: cover;
+  object-position: center top;
+  -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent);
+  mask-image: linear-gradient(180deg, #000 45%, transparent);
+}
+.user-profile.has-background .profile-hero.pf-themed {
+  background: transparent;
+}
+.user-profile.has-background .profile-hero.pf-themed::after {
+  background: linear-gradient(
+    180deg,
+    transparent 40%,
+    color-mix(in srgb, var(--bg) 55%, transparent)
+  );
+}

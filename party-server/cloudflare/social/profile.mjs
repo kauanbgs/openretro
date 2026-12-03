@@ -4,6 +4,7 @@
 // src/services/profileCosmetics.test.ts keeps the two lists identical.
 import { AccountError } from "./http.mjs";
 import { quota } from "./limits.mjs";
+import { imageViews } from "./media.mjs";
 
 export const PROFILE_THEMES = [
   "classic",
@@ -26,16 +27,6 @@ export const PROFILE_BANNERS = [
   "lava",
   "circuit",
   "waves",
-];
-export const PROFILE_FRAMES = [
-  "none",
-  "gold",
-  "neon",
-  "pixel",
-  "rainbow",
-  "flame",
-  "ice",
-  "cartridge",
 ];
 /** Names a profile URL cannot take. The migration (0015) skips them too. */
 export const RESERVED_USERNAMES = new Set([
@@ -94,7 +85,7 @@ export function chosenBio(value) {
   return bio || null;
 }
 export function chosenCosmetic(kind, value) {
-  const list = { theme: PROFILE_THEMES, banner: PROFILE_BANNERS, frame: PROFILE_FRAMES }[kind];
+  const list = { theme: PROFILE_THEMES, banner: PROFILE_BANNERS }[kind];
   if (!list.includes(value))
     throw new AccountError(400, "Escolha uma das opções do OpenRetro.");
   return value;
@@ -108,7 +99,6 @@ export function profileLook(row) {
     bio: row.bio ?? null,
     theme: known(PROFILE_THEMES, row.profile_theme),
     banner: known(PROFILE_BANNERS, row.profile_banner),
-    frame: known(PROFILE_FRAMES, row.profile_frame),
   };
 }
 
@@ -152,8 +142,8 @@ export async function publicProfileRoute(request, env, url, { db, now }) {
   const row = await db
     .prepare(
       `SELECT id, username, display_name, friend_code, avatar, bio, profile_theme,
-      profile_banner, profile_frame, public_history, share_history, created_at
-      FROM users WHERE username = ? AND public_profile = 1 AND display_name IS NOT NULL`,
+      profile_banner, public_history, share_history, created_at,
+      avatar_image, banner_image, background_image FROM users WHERE username = ? AND public_profile = 1 AND display_name IS NOT NULL`,
     )
     .bind(name)
     .first();
@@ -177,6 +167,7 @@ export async function publicProfileRoute(request, env, url, { db, now }) {
       avatar: row.avatar ?? 0,
       createdAt: row.created_at,
       ...profileLook(row),
+      ...imageViews(row),
       historyVisible,
       recentGames,
     },

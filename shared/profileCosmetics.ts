@@ -1,5 +1,5 @@
 // The looks a player can give their profile, like a Steam profile: a theme
-// (the page's colours), a banner (the art behind the name) and an avatar frame.
+// (the accent colours) and a banner (the art behind the name).
 // Drawn by shared/profileCosmetics.css, in the app and on openretro.com.br.
 //
 // The ids are stored by the server (party-server/cloudflare/social/profile.mjs);
@@ -115,58 +115,13 @@ export const PROFILE_BANNERS: Cosmetic[] = [
   },
 ];
 
-export const PROFILE_FRAMES: Cosmetic[] = [
-  {
-    id: "none",
-    label: { "pt-BR": "Sem moldura", en: "No frame", es: "Sin marco" },
-    swatch: ["#3a3f55", "#3a3f55"],
-  },
-  {
-    id: "gold",
-    label: { "pt-BR": "Ouro", en: "Gold", es: "Oro" },
-    swatch: ["#f6d365", "#b7791f"],
-  },
-  {
-    id: "neon",
-    label: { "pt-BR": "Neon", en: "Neon", es: "Neón" },
-    swatch: ["#00f0ff", "#ff00e5"],
-  },
-  {
-    id: "pixel",
-    label: { "pt-BR": "Pixel", en: "Pixel", es: "Píxel" },
-    swatch: ["#ffffff", "#1f1f1f"],
-  },
-  {
-    id: "rainbow",
-    label: { "pt-BR": "Arco-íris", en: "Rainbow", es: "Arcoíris" },
-    swatch: ["#ff4f4f", "#4f8cff"],
-  },
-  {
-    id: "flame",
-    label: { "pt-BR": "Chamas", en: "Flames", es: "Llamas" },
-    swatch: ["#ffd23f", "#ff3d00"],
-  },
-  {
-    id: "ice",
-    label: { "pt-BR": "Gelo", en: "Ice", es: "Hielo" },
-    swatch: ["#e0f7ff", "#5ab9ea"],
-  },
-  {
-    id: "cartridge",
-    label: { "pt-BR": "Cartucho", en: "Cartridge", es: "Cartucho" },
-    swatch: ["#8d93a5", "#3e4352"],
-  },
-];
-
 export interface ProfileLook {
   theme: string;
   banner: string;
-  frame: string;
 }
 export const DEFAULT_LOOK: ProfileLook = {
   theme: "classic",
   banner: "cover",
-  frame: "none",
 };
 const known = (list: Cosmetic[], id: string | null | undefined) =>
   list.some((item) => item.id === id) ? id! : list[0].id;
@@ -177,7 +132,6 @@ export function safeLook(
   return {
     theme: known(PROFILE_THEMES, look?.theme),
     banner: known(PROFILE_BANNERS, look?.banner),
-    frame: known(PROFILE_FRAMES, look?.frame),
   };
 }
 

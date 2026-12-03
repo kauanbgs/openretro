@@ -385,6 +385,7 @@ function Friends({
         >
           <AccountAvatar
             avatar={friend.avatar}
+            image={friend.avatarImage}
             size={38}
             status={kind === "friend" ? statusOf(friend) : undefined}
           />
@@ -510,7 +511,12 @@ function Friends({
           aria-label={t("Meu perfil")}
           onClick={() => user && onProfile(user.id)}
         >
-          <AccountAvatar avatar={user?.avatar} size={48} status={myStatus} />
+          <AccountAvatar
+            avatar={user?.avatar}
+            image={user?.avatarImage}
+            size={48}
+            status={myStatus}
+          />
         </button>
         <span className="social-me-text">
           <button
@@ -683,6 +689,7 @@ function Friends({
                     <AccountAvatar
                       key={friend.id}
                       avatar={friend.avatar}
+                      image={friend.avatarImage}
                       size={26}
                     />
                   ))}

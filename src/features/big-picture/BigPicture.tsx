@@ -854,6 +854,7 @@ export function BigPicture({
     >
       <AccountAvatar
         avatar={account?.avatar}
+        image={account?.avatarImage}
         size={34}
         status={
           !account
@@ -1323,7 +1324,11 @@ export function BigPicture({
           onClose={() => setCenterOpen(false)}
           account={
             <span className="ps-center-account">
-              <AccountAvatar avatar={account?.avatar} size={30} />
+              <AccountAvatar
+                avatar={account?.avatar}
+                image={account?.avatarImage}
+                size={30}
+              />
               {account?.displayName ?? t("Sem conta")}
             </span>
           }

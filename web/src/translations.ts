@@ -184,7 +184,7 @@ export const pt: Record<string, string> = {
   "Get OpenRetro for free": "Baixe o OpenRetro grátis",
   Theme: "Tema",
   Banner: "Banner",
-  Frame: "Moldura",
+  "Their own picture": "Imagem própria",
   "{hours} h {minutes} min": "{hours} h {minutes} min",
   "{minutes} min": "{minutes} min",
 };
@@ -373,7 +373,7 @@ export const es: Record<string, string> = {
   "Get OpenRetro for free": "Descarga OpenRetro gratis",
   Theme: "Tema",
   Banner: "Banner",
-  Frame: "Marco",
+  "Their own picture": "Imagen propia",
   "{hours} h {minutes} min": "{hours} h {minutes} min",
   "{minutes} min": "{minutes} min",
 };

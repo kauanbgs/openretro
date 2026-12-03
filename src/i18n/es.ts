@@ -3072,7 +3072,7 @@ export const es: Record<string, string> = {
   "Conte quais jogos você curte, seu console favorito…":
     "Cuenta qué juegos te gustan, tu consola favorita…",
   Banner: "Banner",
-  "Moldura do ícone": "Marco del icono",
+  "Fundo do perfil": "Fondo del perfil",
   "Use de 3 a 20 letras, números ou _ no nome de usuário.":
     "Usa de 3 a 20 letras, números o _ en el nombre de usuario.",
   "Esse nome de usuário é reservado.": "Ese nombre de usuario está reservado.",
@@ -3082,4 +3082,24 @@ export const es: Record<string, string> = {
     "Elige una de las opciones de OpenRetro.",
   "Use até 200 caracteres na descrição, sem caracteres de controle.":
     "Usa hasta 200 caracteres en la descripción, sin caracteres de control.",
+  "Trocar imagem": "Cambiar imagen",
+  "Enviar minha imagem": "Subir mi imagen",
+  "Sua imagem está no lugar das opções abaixo.":
+    "Tu imagen se usa en lugar de las opciones de abajo.",
+  "Imagem salva.": "Imagen guardada.",
+  Ícone: "Icono",
+  "Uma foto ou imagem quadrada. No lugar do ícone, para todo mundo.":
+    "Una foto o imagen cuadrada. Reemplaza tu icono para todos.",
+  "Uma imagem larga. Ela é cortada em 1500 × 500 pixels.":
+    "Una imagen ancha. Se recorta a 1500 × 500 píxeles.",
+  "Uma imagem grande atrás do perfil, como na Steam. Onde ela acaba, o fundo escurece até o cinza.":
+    "Una imagen grande detrás de tu perfil, como en Steam. Donde termina, se funde con el gris.",
+  "Escolha uma imagem PNG, JPEG, WebP ou GIF.":
+    "Elige una imagen PNG, JPEG, WebP o GIF.",
+  "Não foi possível abrir esta imagem.": "No se pudo abrir esta imagen.",
+  "Esta imagem ficou grande demais. Tente outra.":
+    "Esta imagen es demasiado grande. Prueba con otra.",
+  "Imagem inválida.": "Imagen no válida.",
+  "A imagem é grande demais.": "La imagen es demasiado grande.",
+  "Use uma imagem PNG, JPEG ou WebP.": "Usa una imagen PNG, JPEG o WebP.",
 };

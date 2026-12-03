@@ -166,7 +166,7 @@ test("public profiles get a username from the name, a chosen look and opt-in pub
       { username: "admin" },
       { theme: "nope" },
       { banner: 3 },
-      { frame: "<script>" },
+      { frame: "neon" },
       { bio: "x".repeat(201) },
       { bio: "hi\u0000" },
       { publicProfile: "yes" },
@@ -178,7 +178,6 @@ test("public profiles get a username from the name, a chosen look and opt-in pub
       bio: "  Joga de tudo.\nMenos Tetris.  ",
       theme: "synthwave",
       banner: "grid",
-      frame: "neon",
     };
     const saved = (await (await patch(a, look)).json()).user;
     assert.equal(saved.username, "kauan_retro");
@@ -200,7 +199,9 @@ test("public profiles get a username from the name, a chosen look and opt-in pub
         bio: "Joga de tudo.\nMenos Tetris.",
         theme: "synthwave",
         banner: "grid",
-        frame: "neon",
+        avatarImage: null,
+        bannerImage: null,
+        backgroundImage: null,
         historyVisible: false,
         recentGames: [],
       },
@@ -239,6 +240,76 @@ test("public profiles get a username from the name, a chosen look and opt-in pub
     assert.equal(friend.theme, "synthwave");
     assert.equal(friend.username, null);
   }));
+test("players upload their own icon, banner and background, served only as images", () =>
+  using(async (f) => {
+    const a = await f.login("pictures@example.test"),
+      b = await f.login("pictures-friend@example.test");
+    const named = await (
+      await f.call("/api/account/profile", { displayName: "Pintor" }, { token: a.token, method: "PATCH" })
+    ).json();
+    const png = (width, height, extra = 64) => {
+      const bytes = new Uint8Array(33 + extra);
+      bytes.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 73, 72, 68, 82]);
+      new DataView(bytes.buffer).setUint32(16, width);
+      new DataView(bytes.buffer).setUint32(20, height);
+      return Buffer.from(bytes).toString("base64");
+    };
+    const put = (who, kind, image) =>
+      f.call(`/api/account/image/${kind}`, { image }, { token: who.token, method: "PUT" });
+    assert.equal(
+      (await f.call("/api/account/image/avatar", { image: png(8, 8) }, { method: "PUT" })).status,
+      401,
+    );
+    assert.equal((await put(a, "wallpaper", png(8, 8))).status, 404);
+    assert.equal((await put(a, "avatar", "not base64!")).status, 400);
+    assert.equal(
+      (await put(a, "avatar", Buffer.from("<script>alert(1)</script>").toString("base64"))).status,
+      400,
+    );
+    assert.equal((await put(a, "avatar", png(4000, 4000))).status, 400);
+    assert.equal((await put(a, "avatar", png(512, 512, 210_000))).status, 413);
+    const saved = (await (await put(a, "avatar", png(512, 512))).json()).user;
+    assert.match(saved.avatarImage, /^\/media\/[0-9a-f]{32}$/);
+    const banner = (await (await put(a, "banner", png(1500, 500))).json()).user;
+    assert.match(banner.bannerImage, /^\/media\/[0-9a-f]{32}$/);
+    assert.equal(banner.avatarImage, saved.avatarImage);
+    const background = (await (await put(a, "background", png(1920, 1080))).json()).user;
+    assert.match(background.backgroundImage, /^\/media\/[0-9a-f]{32}$/);
+    assert.equal((await put(a, "background", png(4000, 2000))).status, 400);
+    const media = await f.call(saved.avatarImage);
+    assert.equal(media.status, 200);
+    assert.equal(media.headers.get("Content-Type"), "image/png");
+    assert.equal(media.headers.get("X-Content-Type-Options"), "nosniff");
+    assert.match(media.headers.get("Cache-Control"), /immutable/);
+    assert.match(media.headers.get("Content-Security-Policy"), /sandbox/);
+    assert.equal(Buffer.from(await media.arrayBuffer()).toString("base64"), png(512, 512));
+    // A new picture gets a new address; the old one is gone.
+    const replaced = (await (await put(a, "avatar", png(256, 256))).json()).user;
+    assert.notEqual(replaced.avatarImage, saved.avatarImage);
+    assert.equal((await f.call(saved.avatarImage)).status, 404);
+    assert.equal((await f.call("/media/../api/auth/session")).status, 401);
+    // Everyone who sees the player sees the picture.
+    const page = await (await f.call(`/api/profile/${named.user.username}`)).json();
+    assert.equal(page.avatarImage, replaced.avatarImage);
+    assert.equal(page.bannerImage, banner.bannerImage);
+    assert.equal(page.backgroundImage, background.backgroundImage);
+    assert.equal((await put(a, "frame", png(512, 512))).status, 404);
+    await pair(f, { ...a, user: replaced }, b);
+    const friends = await (await f.call("/api/friends", undefined, { token: b.token })).json();
+    assert.equal(friends.friends[0].avatarImage, replaced.avatarImage);
+    const detail = await (
+      await f.call(`/api/friends/people/${a.user.id}`, undefined, { token: b.token })
+    ).json();
+    assert.equal(detail.bannerImage, banner.bannerImage);
+    assert.equal(detail.backgroundImage, background.backgroundImage);
+    // Removing it brings the preset back.
+    const removed = await f.call("/api/account/image/avatar", undefined, {
+      token: a.token,
+      method: "DELETE",
+    });
+    assert.equal((await removed.json()).user.avatarImage, null);
+    assert.equal((await f.call(replaced.avatarImage)).status, 404);
+  }));
 test("people discovery is authenticated, paginated, minimal and respects hiding and blocks", () =>
   using(async (f) => {
     const a = await f.login("alice@example.test"),
@@ -256,6 +327,7 @@ test("people discovery is authenticated, paginated, minimal and respects hiding 
     for (const row of page.people)
       assert.deepEqual(Object.keys(row).sort(), [
         "avatar",
+        "avatarImage",
         "displayName",
         "friendCode",
         "id",

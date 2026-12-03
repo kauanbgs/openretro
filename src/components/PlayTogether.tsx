@@ -97,7 +97,11 @@ export function PlayTogether({
           <span>{state.partyDescription}</span>
           {state.partyActive && (
             <span className="play-together-members">
-              <AccountAvatar avatar={state.account?.avatar} size={24} />
+              <AccountAvatar
+                avatar={state.account?.avatar}
+                image={state.account?.avatarImage}
+                size={24}
+              />
               {state.party.guests.map((guest) => (
                 <span key={guest.id} title={guest.name}>
                   <AccountAvatar avatar={guest.avatar} size={24} />
@@ -115,7 +119,12 @@ export function PlayTogether({
         <button className="play-together-friends" onClick={onFriends}>
           <span className="play-together-friend-icons" aria-hidden="true">
             {state.friends.slice(0, 4).map((friend) => (
-              <AccountAvatar key={friend.id} avatar={friend.avatar} size={30} />
+              <AccountAvatar
+                key={friend.id}
+                avatar={friend.avatar}
+                image={friend.avatarImage}
+                size={30}
+              />
             ))}
           </span>
           <span>

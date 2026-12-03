@@ -12,7 +12,6 @@ import partyUrl from "../../../src-tauri/src/remote_play/party-url.txt?raw";
 import { avatarArt } from "../../../shared/accountAvatarArt";
 import {
   PROFILE_BANNERS,
-  PROFILE_FRAMES,
   PROFILE_THEMES,
   USERNAME_PATTERN,
   safeLook,
@@ -35,7 +34,10 @@ interface PublicProfile {
   bio: string | null;
   theme: string;
   banner: string;
-  frame: string;
+  /** The player's own pictures (/media/<key>), shown instead of the presets. */
+  avatarImage: string | null;
+  bannerImage: string | null;
+  backgroundImage: string | null;
   createdAt: number;
   historyVisible: boolean;
   recentGames: RecentGame[];
@@ -65,7 +67,19 @@ export function usernameFromPath(pathname: string) {
   }
 }
 
-function Avatar({ avatar, size }: { avatar: number; size: number }) {
+/** The full address of a picture the account service sent as /media/<key>. */
+const media = (path: string | null | undefined) =>
+  path && /^\/media\/[0-9a-f]{32}$/.test(path) ? API + path : null;
+
+function Avatar({
+  avatar,
+  image,
+  size,
+}: {
+  avatar: number;
+  image: string | null;
+  size: number;
+}) {
   const art = avatarArt(avatar);
   const Icon = art.icon;
   return (
@@ -81,7 +95,11 @@ function Avatar({ avatar, size }: { avatar: number; size: number }) {
         } as CSSProperties
       }
     >
-      <Icon size={Math.round(size * 0.5)} strokeWidth={2.2} />
+      {image ? (
+        <img src={image} alt="" referrerPolicy="no-referrer" />
+      ) : (
+        <Icon size={Math.round(size * 0.5)} strokeWidth={2.2} />
+      )}
     </span>
   );
 }
@@ -160,6 +178,8 @@ export function ProfilePage() {
   }, [profile, state.kind]);
 
   const look = safeLook(profile);
+  const bannerSrc = media(profile?.bannerImage);
+  const backgroundSrc = media(profile?.backgroundImage);
   const featured = profile?.recentGames.reduce<RecentGame | null>(
     (best, game) =>
       !best || game.playSeconds > best.playSeconds ? game : best,
@@ -171,7 +191,14 @@ export function ProfilePage() {
     list.find((item) => item.id === id)?.label[language] ?? id;
 
   return (
-    <div className={`pp pf-theme-${look.theme}`}>
+    <div
+      className={`pp pf-theme-${look.theme}${backgroundSrc ? " pp-has-background" : ""}`}
+    >
+      {backgroundSrc && (
+        <span className="pp-background" aria-hidden="true">
+          <img src={backgroundSrc} alt="" />
+        </span>
+      )}
       <header className="pp-nav">
         <a className="brand" href="/" aria-label={t("OpenRetro home")}>
           <img src="/openretro.svg" alt="" width="26" height="26" />
@@ -218,29 +245,33 @@ export function ProfilePage() {
         {profile && (
           <>
             <section className="pp-hero" aria-label={profile.displayName}>
-              <span
-                className={`pf-banner${look.banner === "cover" ? "" : ` pf-banner-${look.banner}`}`}
-                aria-hidden="true"
-              >
-                {look.banner === "cover" && featured?.cover && (
-                  <img
-                    className="pf-banner-art"
-                    src={featured.cover}
-                    alt=""
-                    referrerPolicy="no-referrer"
-                    onError={(e) => {
-                      e.currentTarget.style.display = "none";
-                    }}
-                  />
-                )}
-              </span>
-              <div className="pp-identity">
+              {(bannerSrc || look.banner !== "cover" || !backgroundSrc) && (
                 <span
-                  className={`pf-frame pf-frame-${look.frame}`}
-                  title={label(PROFILE_FRAMES, look.frame)}
+                  className={`pf-banner${bannerSrc || look.banner === "cover" ? "" : ` pf-banner-${look.banner}`}`}
+                  aria-hidden="true"
                 >
-                  <Avatar avatar={profile.avatar} size={128} />
+                  {bannerSrc && (
+                    <img className="pf-banner-image" src={bannerSrc} alt="" />
+                  )}
+                  {!bannerSrc && look.banner === "cover" && featured?.cover && (
+                    <img
+                      className="pf-banner-art"
+                      src={featured.cover}
+                      alt=""
+                      referrerPolicy="no-referrer"
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                      }}
+                    />
+                  )}
                 </span>
+              )}
+              <div className="pp-identity">
+                <Avatar
+                  avatar={profile.avatar}
+                  image={media(profile.avatarImage)}
+                  size={128}
+                />
                 <div className="pp-name">
                   <h1>{profile.displayName}</h1>
                   <p className="pp-handle">@{profile.username}</p>
@@ -350,11 +381,11 @@ export function ProfilePage() {
                   </div>
                   <div>
                     <dt>{t("Banner")}</dt>
-                    <dd>{label(PROFILE_BANNERS, look.banner)}</dd>
-                  </div>
-                  <div>
-                    <dt>{t("Frame")}</dt>
-                    <dd>{label(PROFILE_FRAMES, look.frame)}</dd>
+                    <dd>
+                      {bannerSrc
+                        ? t("Their own picture")
+                        : label(PROFILE_BANNERS, look.banner)}
+                    </dd>
                   </div>
                 </dl>
               </aside>

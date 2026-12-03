@@ -30,6 +30,7 @@ import {
   chosenUsername,
   profileLook,
 } from "./profile.mjs";
+import { imageRoute, imageViews } from "./media.mjs";
 import { recordActivity } from "./activity.mjs";
 import {
   availableFriendCode,
@@ -89,6 +90,7 @@ export function publicUser(row) {
     shareHistory: Boolean(row.share_history),
     emailAlerts: Boolean(row.email_alerts ?? 1),
     ...profileLook(row),
+    ...imageViews(row),
     publicProfile: Boolean(row.public_profile ?? 1),
     publicHistory: Boolean(row.public_history),
     createdAt: row.created_at,
@@ -469,9 +471,10 @@ export async function accountRoute(request, env, url) {
     "/api/account": "DELETE",
     "/api/account/profile": "PATCH",
   };
-  if (!(url.pathname in routes))
+  const image = url.pathname.startsWith("/api/account/image/");
+  if (!(url.pathname in routes) && !image)
     throw new AccountError(404, "Página não encontrada.");
-  if (request.method !== routes[url.pathname])
+  if (!image && request.method !== routes[url.pathname])
     throw new AccountError(405, "Método inválido.");
   if (
     url.protocol !== "https:" &&
@@ -514,6 +517,29 @@ export async function accountRoute(request, env, url) {
         : {}),
     };
   }
+  if (image) {
+    const updated = await imageRoute(request, env, url, { db, user, now });
+    if (!updated) throw invalidSession();
+    // Friends see the new icon right away.
+    if (updated.avatar_image !== user.avatar_image) {
+      const contacts = (
+        await db
+          .prepare(
+            "SELECT friend_id AS id FROM friendships WHERE user_id=? UNION SELECT receiver_id AS id FROM friend_requests WHERE sender_id=? UNION SELECT sender_id AS id FROM friend_requests WHERE receiver_id=?",
+          )
+          .bind(user.id, user.id, user.id)
+          .all()
+      ).results.map((row) => row.id);
+      await notifyUsers(env, [user.id, ...contacts]);
+    }
+    return {
+      data: {
+        user: publicUser(updated),
+        expiresAt: session.expires_at,
+        needsProfile: !updated.display_name,
+      },
+    };
+  }
   if (url.pathname === "/api/account/profile") {
     const patch = await readJson(request);
     const fields = Object.keys(patch);
@@ -534,7 +560,6 @@ export async function accountRoute(request, env, url) {
             "bio",
             "theme",
             "banner",
-            "frame",
             "publicProfile",
             "publicHistory",
           ].includes(key),
@@ -577,7 +602,7 @@ export async function accountRoute(request, env, url) {
     // An empty bio is stored as NULL, so it needs its own flag.
     const bio = "bio" in patch ? chosenBio(patch.bio) : null;
     const look = Object.fromEntries(
-      ["theme", "banner", "frame"].map((kind) => [
+      ["theme", "banner"].map((kind) => [
         kind,
         kind in patch ? chosenCosmetic(kind, patch[kind]) : null,
       ]),
@@ -601,7 +626,7 @@ export async function accountRoute(request, env, url) {
       avatar = COALESCE(?, avatar), discoverable = COALESCE(?, discoverable), share_history = COALESCE(?, share_history),
       email_alerts = COALESCE(?, email_alerts), username = COALESCE(?, username),
       bio = CASE WHEN ? THEN ? ELSE bio END, profile_theme = COALESCE(?, profile_theme),
-      profile_banner = COALESCE(?, profile_banner), profile_frame = COALESCE(?, profile_frame),
+      profile_banner = COALESCE(?, profile_banner),
       public_profile = COALESCE(?, public_profile), public_history = COALESCE(?, public_history)
       WHERE id = ? AND NOT EXISTS (SELECT 1 FROM users other WHERE other.friend_code = ? AND other.id <> ?)
       AND NOT EXISTS (SELECT 1 FROM users other WHERE other.username = ? AND other.id <> ?) RETURNING *`,
@@ -620,7 +645,6 @@ export async function accountRoute(request, env, url) {
         bio,
         look.theme,
         look.banner,
-        look.frame,
         "publicProfile" in patch ? Number(patch.publicProfile) : null,
         "publicHistory" in patch ? Number(patch.publicHistory) : null,
         user.id,

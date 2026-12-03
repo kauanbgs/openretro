@@ -10,6 +10,10 @@ export interface AccountUser {
   friendCode: string;
   /** One of the 15 preset icons, 0 to 14. */
   avatar: number;
+  /** The player's own icon picture (/media/<key>), shown instead of the preset. */
+  avatarImage?: string | null;
+  bannerImage?: string | null;
+  backgroundImage?: string | null;
   showPlaying: boolean;
   appearOffline: boolean;
   discoverable?: boolean;
@@ -20,7 +24,6 @@ export interface AccountUser {
   bio?: string | null;
   theme?: string;
   banner?: string;
-  frame?: string;
   publicProfile?: boolean;
   publicHistory?: boolean;
   createdAt: number;
@@ -50,7 +53,6 @@ export interface AccountPatch {
   bio?: string;
   theme?: string;
   banner?: string;
-  frame?: string;
   publicProfile?: boolean;
   publicHistory?: boolean;
 }
@@ -129,6 +131,11 @@ export interface AccountApi {
   openPrivacy(): Promise<void>;
   /** Opens openretro.com.br/profile/<username> in the browser. */
   openProfile(username: string): Promise<void>;
+  /** Sets the player's own picture (base64 from profileImages.ts), or removes it. */
+  image(
+    kind: "avatar" | "banner" | "background",
+    image: string | null,
+  ): Promise<AccountSession>;
 }
 export function createAccountApi(
   call: typeof invoke,
@@ -174,6 +181,8 @@ export function createAccountApi(
         : Promise.resolve(new URL("/privacidade", defaultOrigin.trim()).href),
     openPrivacy: () => native("account_open_privacy"),
     openProfile: (username) => native("account_open_profile", { username }),
+    image: (kind, image) =>
+      native<AccountSession>("account_image", { kind, image }).then(changed),
   };
 }
 // The web build signs in from the browser too (features/web-play/webSocial.ts).

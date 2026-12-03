@@ -107,6 +107,7 @@ pub fn run() {
             account::account_privacy,
             account::account_open_privacy,
             account::account_open_profile,
+            account::account_image,
             account::account_forget,
             account::social::social_start,
             account::social::social_stop,

@@ -72,6 +72,9 @@ pub struct User {
     /// One of the app's preset icons; servers before icons send none.
     #[serde(default)]
     avatar: u8,
+    /// The player's own picture for the icon, if any (/media/<key>).
+    #[serde(default)]
+    avatar_image: Option<String>,
     show_playing: bool,
     appear_offline: bool,
     #[serde(default = "default_discoverable")]
@@ -103,8 +106,12 @@ pub struct ProfileLook {
     theme: String,
     #[serde(default = "default_banner")]
     banner: String,
-    #[serde(default = "default_frame")]
-    frame: String,
+    /// The player's own pictures (/media/<key>): a banner shown instead of
+    /// the preset, and a background behind the whole profile.
+    #[serde(default)]
+    banner_image: Option<String>,
+    #[serde(default)]
+    background_image: Option<String>,
 }
 fn default_theme() -> String {
     "classic".into()
@@ -112,10 +119,15 @@ fn default_theme() -> String {
 fn default_banner() -> String {
     "cover".into()
 }
-fn default_frame() -> String {
-    "none".into()
-}
 pub const BIO_LIMIT: usize = 200;
+/// A picture the account service serves: /media/ and a 32-digit hex key.
+pub(super) fn valid_media(path: &Option<String>) -> bool {
+    path.as_deref().is_none_or(|path| {
+        path.strip_prefix("/media/").is_some_and(|key| {
+            key.len() == 32 && key.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        })
+    })
+}
 fn valid_username(name: &str) -> bool {
     (3..=20).contains(&name.len())
         && name
@@ -134,7 +146,8 @@ impl ProfileLook {
             && self.bio.as_deref().is_none_or(valid_bio)
             && valid_look_id(&self.theme)
             && valid_look_id(&self.banner)
-            && valid_look_id(&self.frame)
+            && valid_media(&self.banner_image)
+            && valid_media(&self.background_image)
     }
 }
 /// The preset icons the app draws, numbered from 0.
@@ -174,6 +187,7 @@ impl SessionView {
             || user.friend_code.len() > 64
             || user.avatar >= AVATARS
             || !user.look.valid()
+            || !valid_media(&user.avatar_image)
             || user
                 .display_name
                 .as_ref()
@@ -222,8 +236,6 @@ pub struct ProfilePatch {
     theme: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     banner: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    frame: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     public_profile: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -277,7 +289,7 @@ impl ProfilePatch {
                 ));
             }
         }
-        if [&self.theme, &self.banner, &self.frame]
+        if [&self.theme, &self.banner]
             .iter()
             .any(|id| id.as_deref().is_some_and(|id| !valid_look_id(id)))
         {
@@ -298,7 +310,6 @@ impl ProfilePatch {
             && self.bio.is_none()
             && self.theme.is_none()
             && self.banner.is_none()
-            && self.frame.is_none()
             && self.public_profile.is_none()
             && self.public_history.is_none()
         {
@@ -711,6 +722,37 @@ pub fn account_privacy() -> AccountResult<String> {
 pub fn account_open_privacy() -> AccountResult<()> {
     let url = account_privacy()?;
     open_external(&url)
+}
+/// Sets (image, base64 PNG/JPEG/WebP the app already resized) or removes
+/// (no image) the player's own picture for their icon, banner or profile background.
+#[tauri::command]
+pub async fn account_image(
+    kind: String,
+    image: Option<String>,
+    gate: tauri::State<'_, AccountGate>,
+) -> AccountResult<SessionView> {
+    if !["avatar", "banner", "background"].contains(&kind.as_str())
+        || image.as_ref().is_some_and(|data| {
+            data.is_empty()
+                || data.len() > 1_400_000
+                || !data
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b == b'+' || b == b'/' || b == b'=')
+        })
+    {
+        return Err(AccountError::new("invalid", "Imagem inválida."));
+    }
+    let _guard = gate.0.lock().await;
+    let path = format!("/api/account/image/{kind}");
+    SessionView::from_response(
+        service()?
+            .authenticated(
+                if image.is_some() { Method::PUT } else { Method::DELETE },
+                &path,
+                image.map(|image| json!({ "image": image })),
+            )
+            .await?,
+    )
 }
 /// Opens a public profile (openretro.com.br/profile/<username>) in the browser.
 #[tauri::command]

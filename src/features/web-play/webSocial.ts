@@ -394,6 +394,21 @@ const commands: Record<string, (args: Args) => Promise<unknown> | unknown> = {
     window.open(new URL("/privacidade", ORIGIN).href, "_blank", "noopener");
   },
 
+  account_image: async ({ kind, image }) => {
+    if (
+      !["avatar", "banner", "background"].includes(String(kind)) ||
+      (image !== null &&
+        (typeof image !== "string" || !/^[A-Za-z0-9+/]+={0,2}$/.test(image)))
+    )
+      throw invalid("Imagem inválida.");
+    return sessionView(
+      await request<ServerSession>(
+        image === null ? "DELETE" : "PUT",
+        `/api/account/image/${kind}`,
+        image === null ? undefined : { image },
+      ),
+    );
+  },
   account_open_profile: ({ username }) => {
     if (typeof username !== "string" || !/^[a-z0-9_]{3,20}$/.test(username))
       throw invalid();

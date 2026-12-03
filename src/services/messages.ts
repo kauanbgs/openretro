@@ -11,6 +11,7 @@ export interface MessagePeer {
   displayName: string | null;
   friendCode: string;
   avatar: number;
+  avatarImage?: string | null;
 }
 export interface DirectMessage {
   id: number;

@@ -255,3 +255,18 @@ async fn a_wrong_login_code_keeps_the_code_step_without_expiring_a_session() {
     assert!(vault.read().unwrap().is_none());
     assert_eq!(server.join().unwrap().len(), 1);
 }
+#[test]
+fn profile_pictures_are_only_media_paths_from_the_account_service() {
+    let ok = Some("/media/0123456789abcdef0123456789abcdef".to_string());
+    assert!(valid_media(&None));
+    assert!(valid_media(&ok));
+    for bad in [
+        "https://evil.test/media/0123456789abcdef0123456789abcdef",
+        "/media/0123456789ABCDEF0123456789ABCDEF",
+        "/media/0123456789abcdef",
+        "/media/../api/auth/session",
+        "javascript:alert(1)",
+    ] {
+        assert!(!valid_media(&Some(bad.into())), "{bad}");
+    }
+}

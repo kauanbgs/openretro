@@ -33,6 +33,7 @@ export interface Friend {
   displayName: string | null;
   friendCode: string;
   avatar?: number;
+  avatarImage?: string | null;
   presence?: Presence;
 }
 export interface FriendList {
@@ -46,6 +47,7 @@ export interface PublicPerson {
   displayName: string | null;
   friendCode: string;
   avatar: number;
+  avatarImage?: string | null;
   relationship: "none" | "friend" | "incoming" | "outgoing";
 }
 export interface UserProfileData extends PublicPerson {
@@ -56,7 +58,8 @@ export interface UserProfileData extends PublicPerson {
   bio?: string | null;
   theme?: string;
   banner?: string;
-  frame?: string;
+  bannerImage?: string | null;
+  backgroundImage?: string | null;
   historyVisible: boolean;
   recentGames: {
     title: string;

@@ -1,4 +1,5 @@
 import { socialResponse } from "./social/router.mjs";
+import { mediaResponse } from "./social/media.mjs";
 export { SocialHub } from "./social/hub.mjs";
 import { cleanupSocial } from "./social/limits.mjs";
 import { alertsOffRoute } from "./social/alerts.mjs";
@@ -169,6 +170,8 @@ export default {
         )
           return reply({ error: "Página não encontrada." }, 404);
       }
+      if (url.pathname.startsWith("/media/"))
+        return mediaResponse(request, env, url);
       if (url.pathname === "/email/off")
         return alertsOffRoute(request, env, url, headers);
       if (

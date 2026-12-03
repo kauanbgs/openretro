@@ -8,6 +8,8 @@ pub struct Person {
     display_name: Option<String>,
     friend_code: String,
     avatar: u8,
+    #[serde(default)]
+    avatar_image: Option<String>,
     relationship: String,
 }
 impl Person {
@@ -18,6 +20,7 @@ impl Person {
             })
             && super::social::valid_action("request", &self.friend_code)
             && self.avatar < AVATARS
+            && super::valid_media(&self.avatar_image)
             && ["none", "friend", "incoming", "outgoing"].contains(&self.relationship.as_str())
     }
     #[cfg(test)]

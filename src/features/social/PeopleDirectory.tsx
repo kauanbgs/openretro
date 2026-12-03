@@ -130,7 +130,11 @@ export function PeopleDirectory({
               data-person-id={person.id}
               onClick={() => onProfile(person.id)}
             >
-              <AccountAvatar avatar={person.avatar} size={40} />
+              <AccountAvatar
+                avatar={person.avatar}
+                image={person.avatarImage}
+                size={40}
+              />
               <span>
                 <strong>{person.displayName ?? person.friendCode}</strong>
                 <small>{person.friendCode}</small>

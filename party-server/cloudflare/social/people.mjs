@@ -2,6 +2,7 @@ import { AccountError } from "./http.mjs";
 import { quota } from "./limits.mjs";
 import { presenceFor, offline } from "./hub.mjs";
 import { profileLook } from "./profile.mjs";
+import { mediaPath } from "./media.mjs";
 
 const uuid = (value) =>
   typeof value === "string" &&
@@ -11,6 +12,7 @@ const view = (row) => ({
   displayName: row.display_name,
   friendCode: row.friend_code,
   avatar: row.avatar,
+  avatarImage: mediaPath(row.avatar_image),
   relationship: row.relationship,
 });
 export async function peopleRoute(request, env, url, { db, user, now }) {
@@ -27,7 +29,7 @@ export async function peopleRoute(request, env, url, { db, user, now }) {
   )
     throw new AccountError(400, "Consulta de pessoas inválida.");
   // Discovery lists identity only; the detail response adds authorized activity.
-  const sql = `SELECT u.id,u.display_name,u.friend_code,u.avatar,
+  const sql = `SELECT u.id,u.display_name,u.friend_code,u.avatar,u.avatar_image,
     CASE WHEN EXISTS (SELECT 1 FROM friendships f WHERE f.user_id=? AND f.friend_id=u.id) THEN 'friend'
     WHEN EXISTS (SELECT 1 FROM friend_requests r WHERE r.sender_id=? AND r.receiver_id=u.id) THEN 'outgoing'
     WHEN EXISTS (SELECT 1 FROM friend_requests r WHERE r.receiver_id=? AND r.sender_id=u.id) THEN 'incoming'
@@ -53,7 +55,7 @@ export async function peopleRoute(request, env, url, { db, user, now }) {
     const person = view(result.results[0]);
     const self = person.id === user.id;
     const settings = await db
-      .prepare("SELECT share_history,created_at,username,bio,profile_theme,profile_banner,profile_frame,public_profile FROM users WHERE id=?")
+      .prepare("SELECT share_history,created_at,username,bio,profile_theme,profile_banner,public_profile,banner_image,background_image FROM users WHERE id=?")
       .bind(person.id)
       .first();
     const historyVisible =
@@ -74,6 +76,8 @@ export async function peopleRoute(request, env, url, { db, user, now }) {
         isSelf: self,
         createdAt: settings.created_at,
         ...profileLook(settings),
+        bannerImage: mediaPath(settings.banner_image),
+        backgroundImage: mediaPath(settings.background_image),
         // Only a public profile has a page to link to.
         username: settings.public_profile ? (settings.username ?? null) : null,
         historyVisible,

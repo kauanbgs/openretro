@@ -46,6 +46,7 @@ export const USER_QUOTA_SCOPES = [
   "messages-burst",
   "messages-hour",
   "messages-read",
+  "profile-image",
 ];
 export const emailQuotaKey = (pepper, email) =>
   hmac(pepper, JSON.stringify(["auth-quota", "start-email", email]));

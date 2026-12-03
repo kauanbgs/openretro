@@ -18,7 +18,7 @@ export async function socialResponse(request, env, { allowed, headers }) {
   if (!allowed) return reply({ error: "Origem não permitida." }, 403);
   if (request.method === "OPTIONS")
     return reply(null, 204, {
-      "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE",
+      "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE",
       "Access-Control-Allow-Headers": "Content-Type, Authorization",
       "Access-Control-Max-Age": "600",
     });

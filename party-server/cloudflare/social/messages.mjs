@@ -1,6 +1,7 @@
 import { AccountError, readJson } from "./http.mjs";
 import { quota } from "./limits.mjs";
 import { hubCall } from "./hub.mjs";
+import { mediaPath } from "./media.mjs";
 import { emailAlert, QUIET_MS } from "./alerts.mjs";
 
 export const MAX_MESSAGE = 400;
@@ -43,6 +44,7 @@ const peerView = (row) => ({
   displayName: row.display_name,
   friendCode: row.friend_code,
   avatar: row.avatar ?? 0,
+  avatarImage: mediaPath(row.avatar_image),
 });
 const between = `((sender_id=?1 AND receiver_id=?2) OR (sender_id=?2 AND receiver_id=?1))`;
 const notBlocked = `NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id=?1 AND b.blocked_id=?2) OR (b.user_id=?2 AND b.blocked_id=?1))`;
@@ -190,7 +192,7 @@ export async function messagesRoute(request, env, url, { db, user, now }) {
   if (peer) {
     const person = await db
       .prepare(
-        `SELECT u.id,u.display_name,u.friend_code,u.avatar,${friends} AS friend
+        `SELECT u.id,u.display_name,u.friend_code,u.avatar,u.avatar_image,${friends} AS friend
         FROM users u WHERE u.id=?2 AND ${notBlocked}`,
       )
       .bind(user.id, peer)
@@ -221,7 +223,7 @@ export async function messagesRoute(request, env, url, { db, user, now }) {
       `WITH latest AS (
         SELECT CASE WHEN sender_id=?1 THEN receiver_id ELSE sender_id END AS peer, MAX(id) AS last_id
         FROM direct_messages WHERE sender_id=?1 OR receiver_id=?1 GROUP BY peer)
-      SELECT u.id,u.display_name,u.friend_code,u.avatar,
+      SELECT u.id,u.display_name,u.friend_code,u.avatar,u.avatar_image,
         m.id AS message_id,m.sender_id,m.body,m.created_at,
         EXISTS (SELECT 1 FROM friendships f WHERE f.user_id=?1 AND f.friend_id=u.id) AS friend,
         (SELECT COUNT(*) FROM direct_messages d WHERE d.sender_id=u.id AND d.receiver_id=?1

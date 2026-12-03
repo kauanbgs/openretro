@@ -83,11 +83,6 @@
   align-items: center;
   gap: 10px;
 }
-.pf-swatch.is-frame {
-  display: grid;
-  place-items: center;
-  background: var(--pf-surface);
-}
 .pc-actions {
   display: flex;
   justify-content: flex-end;
@@ -111,7 +106,7 @@
 .user-profile .pf-themed .profile-member {
   color: var(--pf-muted);
 }
-.user-profile .pf-themed .profile-identity > .pf-frame > .account-avatar {
+.user-profile .pf-themed .profile-identity > .account-avatar {
   box-shadow: 0 14px 30px -10px #000a;
 }
 .profile-bio {
@@ -138,4 +133,46 @@
 }
 .profile-public-link:hover {
   text-decoration: underline;
+}
+.pc-own {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+.pc-own > div {
+  display: grid;
+  gap: 6px;
+}
+.pc-own-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pc-own-preview {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border: 1px dashed var(--border);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--muted);
+}
+.pc-own.is-banner .pc-own-preview {
+  width: 120px;
+  height: 40px;
+  border-radius: 7px;
+}
+.pc-own.is-background .pc-own-preview {
+  width: 96px;
+  height: 54px;
+  border-radius: 7px;
+}
+.pc-own-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }

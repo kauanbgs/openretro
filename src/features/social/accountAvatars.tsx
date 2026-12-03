@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import type { LucideIcon } from "lucide-react";
 import { AVATAR_ART, avatarArt } from "../../../shared/accountAvatarArt";
 import { t } from "../../i18n";
+import { mediaUrl } from "../../services/profileImages";
 import "./accountAvatars.css";
 
 // The 15 preset account icons, by the number the server stores (0 to 14).
@@ -34,15 +35,19 @@ export type PresenceStatus = "online" | "idle" | "offline" | "playing";
 
 export function AccountAvatar({
   avatar,
+  image,
   size = 40,
   status,
 }: {
   avatar?: number | null;
+  /** The player's own picture (/media/<key>); the preset shows without one. */
+  image?: string | null;
   size?: number;
   /** A dot in the corner; none for an account without presence. */
   status?: PresenceStatus;
 }) {
   const preset = avatarArt(avatar);
+  const src = mediaUrl(image);
   const Icon = preset.icon;
   return (
     <span
@@ -57,7 +62,11 @@ export function AccountAvatar({
         } as CSSProperties
       }
     >
-      <Icon size={Math.round(size * 0.5)} strokeWidth={2.2} />
+      {src ? (
+        <img src={src} alt="" draggable={false} referrerPolicy="no-referrer" />
+      ) : (
+        <Icon size={Math.round(size * 0.5)} strokeWidth={2.2} />
+      )}
       {status && <i />}
     </span>
   );

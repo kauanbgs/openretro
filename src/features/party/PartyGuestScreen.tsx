@@ -349,7 +349,11 @@ export function PartyGuestScreen({
     >
       <video ref={video} autoPlay playsInline className="party-guest-video" />
       <header className="party-guest-bar" inert={menu}>
-        <AccountAvatar avatar={friend.avatar} size={36} />
+        <AccountAvatar
+          avatar={friend.avatar}
+          image={friend.avatarImage}
+          size={36}
+        />
         <div>
           <strong>{t("Jogando no Party de {name}", { name })}</strong>
           <span role="status">

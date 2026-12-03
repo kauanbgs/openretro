@@ -90,7 +90,11 @@ function ConversationList({ onPeer }: { onPeer: (id: string) => void }) {
                   className={`chat-row${row.unread ? " is-unread" : ""}`}
                   onClick={() => onPeer(row.peer.id)}
                 >
-                  <AccountAvatar avatar={row.peer.avatar} size={40} />
+                  <AccountAvatar
+                    avatar={row.peer.avatar}
+                    image={row.peer.avatarImage}
+                    size={40}
+                  />
                   <span className="social-row-text">
                     <strong>{nameOf(row.peer)}</strong>
                     <span className="chat-preview">
@@ -126,7 +130,11 @@ function ConversationList({ onPeer }: { onPeer: (id: string) => void }) {
             {others.map((friend) => (
               <li key={friend.id}>
                 <button className="chat-row" onClick={() => onPeer(friend.id)}>
-                  <AccountAvatar avatar={friend.avatar} size={40} />
+                  <AccountAvatar
+                    avatar={friend.avatar}
+                    image={friend.avatarImage}
+                    size={40}
+                  />
                   <span className="social-row-text">
                     <strong>{friend.displayName ?? friend.friendCode}</strong>
                     <span>{friend.friendCode}</span>
@@ -238,7 +246,11 @@ function ChatThread({
             aria-label={t("Perfil de {name}", { name: title })}
             onClick={() => onProfile(peer.id)}
           >
-            <AccountAvatar avatar={peer.avatar} size={32} />
+            <AccountAvatar
+              avatar={peer.avatar}
+              image={peer.avatarImage}
+              size={32}
+            />
             <strong>{title}</strong>
           </button>
         )}

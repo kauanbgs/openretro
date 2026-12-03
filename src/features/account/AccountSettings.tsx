@@ -336,7 +336,11 @@ export function AccountSettings({
                 <h3>{t("Seu perfil online")}</h3>
                 <div className="setting-row">
                   <div className="account-identity">
-                    <AccountAvatar avatar={user?.avatar} size={44} />
+                    <AccountAvatar
+                      avatar={user?.avatar}
+                      image={user?.avatarImage}
+                      size={44}
+                    />
                     <div>
                       <strong>
                         {user

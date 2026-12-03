@@ -31,6 +31,7 @@ import {
   type ProfileDraft,
 } from "../account/ProfileCustomization";
 import { safeLook } from "../../../shared/profileCosmetics";
+import { mediaUrl } from "../../services/profileImages";
 import { PartyDialog } from "../party/PartyDialog";
 import { t } from "../../i18n";
 import "./UserProfile.css";
@@ -190,6 +191,10 @@ export function UserProfile({
   const me = self ? social.session.user : null;
   const shown = draft ?? me ?? profile;
   const look = safeLook(shown);
+  // The player's own pictures win over the presets.
+  const pictures = me ?? profile;
+  const bannerSrc = mediaUrl(pictures?.bannerImage);
+  const backgroundSrc = mediaUrl(pictures?.backgroundImage);
   const bio = (draft ? draft.bio.trim() : shown?.bio) || null;
   const publicName = me
     ? me.publicProfile !== false
@@ -198,7 +203,7 @@ export function UserProfile({
     : profile?.username;
   return (
     <section
-      className="user-profile"
+      className={`user-profile${backgroundSrc && profile ? " has-background" : ""}`}
       aria-label={self ? t("Meu perfil") : t("Perfil de {name}", { name })}
     >
       <div className="profile-toolbar">
@@ -227,36 +232,49 @@ export function UserProfile({
       )}
       {!social.session.hasSession && <AccountSettings notify={notify} />}
       {loading && <p role="status">{t("Carregando perfil…")}</p>}
+      {profile && backgroundSrc && (
+        <span className="profile-background" aria-hidden="true">
+          <img src={backgroundSrc} alt="" />
+        </span>
+      )}
       {profile && (
         <>
           <header className={`profile-hero pf-themed pf-theme-${look.theme}`}>
-            {look.banner !== "cover" ? (
+            {bannerSrc ? (
+              <span className="pf-banner" aria-hidden="true">
+                <img className="pf-banner-image" src={bannerSrc} alt="" />
+              </span>
+            ) : look.banner !== "cover" ? (
               <span
                 className={`pf-banner pf-banner-${look.banner}`}
                 aria-hidden="true"
               />
-            ) : (
+            ) : backgroundSrc ? null : (
               <span className="pf-banner" aria-hidden="true" />
             )}
-            {look.banner === "cover" && featured?.cover && (
-              <img
-                className="profile-backdrop"
-                src={featured.cover}
-                alt=""
-                aria-hidden="true"
-                referrerPolicy="no-referrer"
-                onError={(e) => {
-                  e.currentTarget.style.display = "none";
-                }}
-              />
-            )}
-            <div className="profile-identity">
-              <span className={`pf-frame pf-frame-${look.frame}`}>
-                <AccountAvatar
-                  avatar={self ? social.session.user?.avatar : profile.avatar}
-                  size={96}
+            {!bannerSrc &&
+              !backgroundSrc &&
+              look.banner === "cover" &&
+              featured?.cover && (
+                <img
+                  className="profile-backdrop"
+                  src={featured.cover}
+                  alt=""
+                  aria-hidden="true"
+                  referrerPolicy="no-referrer"
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                  }}
                 />
-              </span>
+              )}
+            <div className="profile-identity">
+              <AccountAvatar
+                avatar={self ? social.session.user?.avatar : profile.avatar}
+                image={
+                  self ? social.session.user?.avatarImage : profile.avatarImage
+                }
+                size={96}
+              />
               <div>
                 <h2>
                   {self ? (social.session.user?.displayName ?? name) : name}

@@ -8,6 +8,7 @@ import { peopleRoute } from "./people.mjs";
 import { historyRoute } from "./history.mjs";
 import { messagesRoute } from "./messages.mjs";
 import { emailAlert } from "./alerts.mjs";
+import { mediaPath } from "./media.mjs";
 import { recordActivity } from "./activity.mjs";
 
 export const friendView = (row) => ({
@@ -15,6 +16,7 @@ export const friendView = (row) => ({
   displayName: row.display_name,
   friendCode: row.friend_code,
   avatar: row.avatar ?? 0,
+  avatarImage: mediaPath(row.avatar_image),
 });
 export const primary = (env) => env.SOCIAL_DB.withSession("first-primary");
 export async function related(db, user, friend) {
@@ -73,11 +75,11 @@ export async function friendsRoute(request, env, url) {
   }
   if (url.pathname === "/api/friends" && request.method === "GET") {
     const queries = [
-      `SELECT u.id,u.display_name,u.friend_code,u.avatar FROM users u JOIN friendships f ON f.friend_id=u.id WHERE f.user_id=?
+      `SELECT u.id,u.display_name,u.friend_code,u.avatar,u.avatar_image FROM users u JOIN friendships f ON f.friend_id=u.id WHERE f.user_id=?
        AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id=? AND b.blocked_id=u.id) OR (b.user_id=u.id AND b.blocked_id=?))`,
-      `SELECT u.id,u.display_name,u.friend_code,u.avatar FROM users u JOIN friend_requests r ON r.sender_id=u.id WHERE r.receiver_id=?`,
-      `SELECT u.id,u.display_name,u.friend_code,u.avatar FROM users u JOIN friend_requests r ON r.receiver_id=u.id WHERE r.sender_id=?`,
-      `SELECT u.id,u.display_name,u.friend_code,u.avatar FROM users u JOIN blocks b ON b.blocked_id=u.id WHERE b.user_id=?`,
+      `SELECT u.id,u.display_name,u.friend_code,u.avatar,u.avatar_image FROM users u JOIN friend_requests r ON r.sender_id=u.id WHERE r.receiver_id=?`,
+      `SELECT u.id,u.display_name,u.friend_code,u.avatar,u.avatar_image FROM users u JOIN friend_requests r ON r.receiver_id=u.id WHERE r.sender_id=?`,
+      `SELECT u.id,u.display_name,u.friend_code,u.avatar,u.avatar_image FROM users u JOIN blocks b ON b.blocked_id=u.id WHERE b.user_id=?`,
     ];
     const [friends, incoming, outgoing, blocked] = await db.batch(
       queries.map((sql, i) =>
