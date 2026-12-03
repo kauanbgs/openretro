@@ -2632,4 +2632,33 @@ export const en: Record<string, string> = {
     "{count} games that run in your browser",
   "Baixe o OpenRetro para Windows": "Get OpenRetro for Windows",
   "OpenRetro: jogue no navegador": "OpenRetro: play in your browser",
+  "Perfil público na web": "Public profile on the web",
+  "Mostrar últimos jogos no perfil público":
+    "Show recent games on public profile",
+  "Qualquer pessoa com o link do seu perfil vê seu nome, ícone, descrição e visual. Desative para tirá-lo do ar.":
+    "Anyone with your profile link sees your name, icon, description and look. Turn off to take it down.",
+  "Seus últimos jogos aparecem para qualquer pessoa no seu perfil público, se você também os compartilha com amigos.":
+    "Your recent games show to anyone on your public profile, if you also share them with friends.",
+  "Perfil salvo.": "Profile saved.",
+  "Personalizar perfil": "Customize profile",
+  "Endereço do perfil público": "Public profile address",
+  "De 3 a 20 letras minúsculas, números ou _.":
+    "3 to 20 lowercase letters, numbers or _.",
+  "Seu perfil público está desativado em Privacidade.":
+    "Your public profile is turned off in Privacy.",
+  "Link do perfil copiado.": "Profile link copied.",
+  "Abrir perfil público": "Open public profile",
+  Descrição: "Description",
+  "Conte quais jogos você curte, seu console favorito…":
+    "Tell people which games you like, your favorite console…",
+  Banner: "Banner",
+  "Moldura do ícone": "Icon frame",
+  "Use de 3 a 20 letras, números ou _ no nome de usuário.":
+    "Use 3 to 20 letters, numbers or _ in the username.",
+  "Esse nome de usuário é reservado.": "That username is reserved.",
+  "Esse nome de usuário já está em uso. Escolha outro.":
+    "That username is taken. Choose another.",
+  "Escolha uma das opções do OpenRetro.": "Choose one of OpenRetro's options.",
+  "Use até 200 caracteres na descrição, sem caracteres de controle.":
+    "Use up to 200 characters in the description, without control characters.",
 };

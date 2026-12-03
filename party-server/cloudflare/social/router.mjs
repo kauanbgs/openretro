@@ -1,4 +1,5 @@
-import { accountRoute } from "./auth.mjs";
+import { accountRoute, database } from "./auth.mjs";
+import { publicProfileRoute } from "./profile.mjs";
 import { AccountError } from "./http.mjs";
 import { friendsRoute } from "./friends.mjs";
 import { adminRoute } from "./admin.mjs";
@@ -24,13 +25,19 @@ export async function socialResponse(request, env, { allowed, headers }) {
   try {
     const pathname = new URL(request.url).pathname;
     const result = await (
-      pathname.startsWith("/api/admin/")
-        ? adminRoute
-        : pathname.startsWith("/api/playtest/")
-          ? playtestRoute
-          : pathname === "/social" || pathname.startsWith("/api/friends")
-            ? friendsRoute
-            : accountRoute
+      pathname.startsWith("/api/profile/")
+        ? (request, env, url) =>
+            publicProfileRoute(request, env, url, {
+              db: database(env, url),
+              now: Date.now(),
+            })
+        : pathname.startsWith("/api/admin/")
+          ? adminRoute
+          : pathname.startsWith("/api/playtest/")
+            ? playtestRoute
+            : pathname === "/social" || pathname.startsWith("/api/friends")
+              ? friendsRoute
+              : accountRoute
     )(request, env, new URL(request.url));
     if (result.response) return result.response;
     // Routes may add headers, such as the web build's session cookie.

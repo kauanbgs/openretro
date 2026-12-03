@@ -15,6 +15,14 @@ export interface AccountUser {
   discoverable?: boolean;
   shareHistory?: boolean;
   emailAlerts?: boolean;
+  /** The address of the public profile (openretro.com.br/profile/<username>). */
+  username?: string | null;
+  bio?: string | null;
+  theme?: string;
+  banner?: string;
+  frame?: string;
+  publicProfile?: boolean;
+  publicHistory?: boolean;
   createdAt: number;
 }
 export interface AccountSession {
@@ -38,6 +46,13 @@ export interface AccountPatch {
   discoverable?: boolean;
   shareHistory?: boolean;
   emailAlerts?: boolean;
+  username?: string;
+  bio?: string;
+  theme?: string;
+  banner?: string;
+  frame?: string;
+  publicProfile?: boolean;
+  publicHistory?: boolean;
 }
 export const signedOut: AccountSession = {
   supported: false,
@@ -112,6 +127,8 @@ export interface AccountApi {
   export(): Promise<boolean>;
   privacy(): Promise<string>;
   openPrivacy(): Promise<void>;
+  /** Opens openretro.com.br/profile/<username> in the browser. */
+  openProfile(username: string): Promise<void>;
 }
 export function createAccountApi(
   call: typeof invoke,
@@ -156,6 +173,7 @@ export function createAccountApi(
         ? native("account_privacy")
         : Promise.resolve(new URL("/privacidade", defaultOrigin.trim()).href),
     openPrivacy: () => native("account_open_privacy"),
+    openProfile: (username) => native("account_open_profile", { username }),
   };
 }
 // The web build signs in from the browser too (features/web-play/webSocial.ts).

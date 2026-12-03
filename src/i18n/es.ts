@@ -3052,4 +3052,34 @@ export const es: Record<string, string> = {
     "{count} juegos que funcionan en el navegador",
   "Baixe o OpenRetro para Windows": "Descarga OpenRetro para Windows",
   "OpenRetro: jogue no navegador": "OpenRetro: juega en el navegador",
+  "Perfil público na web": "Perfil público en la web",
+  "Mostrar últimos jogos no perfil público":
+    "Mostrar últimos juegos en el perfil público",
+  "Qualquer pessoa com o link do seu perfil vê seu nome, ícone, descrição e visual. Desative para tirá-lo do ar.":
+    "Cualquiera con el enlace de tu perfil ve tu nombre, icono, descripción y aspecto. Desactívalo para retirarlo.",
+  "Seus últimos jogos aparecem para qualquer pessoa no seu perfil público, se você também os compartilha com amigos.":
+    "Tus últimos juegos aparecen para cualquiera en tu perfil público, si también los compartes con amigos.",
+  "Perfil salvo.": "Perfil guardado.",
+  "Personalizar perfil": "Personalizar perfil",
+  "Endereço do perfil público": "Dirección del perfil público",
+  "De 3 a 20 letras minúsculas, números ou _.":
+    "De 3 a 20 letras minúsculas, números o _.",
+  "Seu perfil público está desativado em Privacidade.":
+    "Tu perfil público está desactivado en Privacidad.",
+  "Link do perfil copiado.": "Enlace del perfil copiado.",
+  "Abrir perfil público": "Abrir perfil público",
+  Descrição: "Descripción",
+  "Conte quais jogos você curte, seu console favorito…":
+    "Cuenta qué juegos te gustan, tu consola favorita…",
+  Banner: "Banner",
+  "Moldura do ícone": "Marco del icono",
+  "Use de 3 a 20 letras, números ou _ no nome de usuário.":
+    "Usa de 3 a 20 letras, números o _ en el nombre de usuario.",
+  "Esse nome de usuário é reservado.": "Ese nombre de usuario está reservado.",
+  "Esse nome de usuário já está em uso. Escolha outro.":
+    "Ese nombre de usuario ya está en uso. Elige otro.",
+  "Escolha uma das opções do OpenRetro.":
+    "Elige una de las opciones de OpenRetro.",
+  "Use até 200 caracteres na descrição, sem caracteres de controle.":
+    "Usa hasta 200 caracteres en la descripción, sin caracteres de control.",
 };

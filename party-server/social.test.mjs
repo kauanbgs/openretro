@@ -142,6 +142,103 @@ test("profiles bound game history, preserve newer sessions and restrict it to ow
       0,
     );
   }));
+test("public profiles get a username from the name, a chosen look and opt-in public history", () =>
+  using(async (f) => {
+    const a = await f.login("kauan@example.test"),
+      b = await f.login("other@example.test");
+    const patch = (who, value) =>
+      f.call("/api/account/profile", value, { token: who.token, method: "PATCH" });
+    const view = (name, ip) =>
+      f.call(`/api/profile/${name}`, undefined, ip ? { ip } : {});
+    // No name yet, no address.
+    assert.equal((await (await patch(a, { avatar: 2 })).json()).user.username, null);
+    const named = (await (await patch(a, { displayName: "Kauan BGS" })).json()).user;
+    assert.equal(named.username, "kauanbgs");
+    assert.equal(named.theme, "classic");
+    assert.equal(named.publicProfile, true);
+    assert.equal(named.publicHistory, false);
+    // The same name gives the next player the tag too.
+    const second = (await (await patch(b, { displayName: "Kauan BGS" })).json()).user;
+    assert.equal(second.username, `kauanbgs_${second.friendCode.split("#")[1]}`);
+    for (const value of [
+      { username: "ab" },
+      { username: "kauan bgs" },
+      { username: "admin" },
+      { theme: "nope" },
+      { banner: 3 },
+      { frame: "<script>" },
+      { bio: "x".repeat(201) },
+      { bio: "hi\u0000" },
+      { publicProfile: "yes" },
+    ])
+      assert.equal((await patch(a, value)).status, 400, JSON.stringify(value));
+    assert.equal((await patch(b, { username: "KauanBGS" })).status, 409);
+    const look = {
+      username: "Kauan_Retro",
+      bio: "  Joga de tudo.\nMenos Tetris.  ",
+      theme: "synthwave",
+      banner: "grid",
+      frame: "neon",
+    };
+    const saved = (await (await patch(a, look)).json()).user;
+    assert.equal(saved.username, "kauan_retro");
+    assert.equal(saved.bio, "Joga de tudo.\nMenos Tetris.");
+    // The old address is free again.
+    assert.equal((await view("kauanbgs")).status, 404);
+    const response = await view("KAUAN_RETRO");
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("Cache-Control"), /public/);
+    const page = await response.json();
+    assert.deepEqual(
+      { ...page, createdAt: 0 },
+      {
+        displayName: "Kauan BGS",
+        friendCode: saved.friendCode,
+        avatar: 2,
+        createdAt: 0,
+        username: "kauan_retro",
+        bio: "Joga de tudo.\nMenos Tetris.",
+        theme: "synthwave",
+        banner: "grid",
+        frame: "neon",
+        historyVisible: false,
+        recentGames: [],
+      },
+    );
+    assert.equal(page.id, undefined);
+    assert.equal(page.email, undefined);
+    // Games show only with both switches on.
+    await f.call(
+      "/api/friends/history",
+      {
+        game: {
+          title: "Chrono Trigger",
+          console: "Super Nintendo",
+          cover: null,
+          startedAt: Date.now() - 120000,
+        },
+        playSeconds: 60,
+      },
+      { token: a.token },
+    );
+    assert.equal((await (await view("kauan_retro")).json()).recentGames.length, 0);
+    await patch(a, { publicHistory: true });
+    assert.equal((await (await view("kauan_retro")).json()).recentGames.length, 1);
+    await patch(a, { shareHistory: false });
+    assert.equal((await (await view("kauan_retro")).json()).historyVisible, false);
+    // An empty bio clears it; a private profile has no page.
+    assert.equal((await (await patch(a, { bio: "" })).json()).user.bio, null);
+    await patch(a, { publicProfile: false });
+    assert.equal((await view("kauan_retro")).status, 404);
+    assert.equal((await view("kauan_retro%2Fx")).status, 404);
+    // Friends still see the look in the app, without a link to a private page.
+    await pair(f, { ...a, user: saved }, { ...b, user: second });
+    const friend = await (
+      await f.call(`/api/friends/people/${a.user.id}`, undefined, { token: b.token })
+    ).json();
+    assert.equal(friend.theme, "synthwave");
+    assert.equal(friend.username, null);
+  }));
 test("people discovery is authenticated, paginated, minimal and respects hiding and blocks", () =>
   using(async (f) => {
     const a = await f.login("alice@example.test"),

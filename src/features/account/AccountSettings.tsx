@@ -515,6 +515,16 @@ export function AccountSettings({
                         on: user.discoverable !== false,
                       },
                       {
+                        key: "publicProfile",
+                        label: "Perfil público na web",
+                        on: user.publicProfile !== false,
+                      },
+                      {
+                        key: "publicHistory",
+                        label: "Mostrar últimos jogos no perfil público",
+                        on: user.publicHistory === true,
+                      },
+                      {
                         key: "emailAlerts",
                         label: "Avisos por e-mail",
                         on: user.emailAlerts !== false,
@@ -532,9 +542,13 @@ export function AccountSettings({
                                 ? "Você escolhe se seus amigos podem ver o jogo atual."
                                 : item.key === "discoverable"
                                   ? "Outros usuários conectados podem ver seu nome, ícone e código de amigo. Desative para se ocultar."
-                                  : item.key === "emailAlerts"
-                                    ? "Receba um e-mail quando alguém te adicionar ou te mandar a primeira mensagem em dias, se você não estiver no OpenRetro. No máximo 2 por dia."
-                                    : "Seus amigos verão você como offline.",
+                                  : item.key === "publicProfile"
+                                    ? "Qualquer pessoa com o link do seu perfil vê seu nome, ícone, descrição e visual. Desative para tirá-lo do ar."
+                                    : item.key === "publicHistory"
+                                      ? "Seus últimos jogos aparecem para qualquer pessoa no seu perfil público, se você também os compartilha com amigos."
+                                      : item.key === "emailAlerts"
+                                        ? "Receba um e-mail quando alguém te adicionar ou te mandar a primeira mensagem em dias, se você não estiver no OpenRetro. No máximo 2 por dia."
+                                        : "Seus amigos verão você como offline.",
                           )}
                         </p>
                       </div>

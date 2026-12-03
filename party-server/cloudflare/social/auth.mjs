@@ -23,6 +23,13 @@ import {
 } from "./web-session.mjs";
 import { mailLocale, sendLoginEmail } from "./email.mjs";
 import { notifyUsers } from "./friends.mjs";
+import {
+  assignUsername,
+  chosenBio,
+  chosenCosmetic,
+  chosenUsername,
+  profileLook,
+} from "./profile.mjs";
 import { recordActivity } from "./activity.mjs";
 import {
   availableFriendCode,
@@ -81,6 +88,9 @@ export function publicUser(row) {
     discoverable: Boolean(row.discoverable),
     shareHistory: Boolean(row.share_history),
     emailAlerts: Boolean(row.email_alerts ?? 1),
+    ...profileLook(row),
+    publicProfile: Boolean(row.public_profile ?? 1),
+    publicHistory: Boolean(row.public_history),
     createdAt: row.created_at,
   };
 }
@@ -486,7 +496,8 @@ export async function accountRoute(request, env, url) {
     ? { headers: { "Set-Cookie": clearedSessionCookie() } }
     : {};
   if (url.pathname === "/api/auth/session") {
-    const current = await alignFriendCode(db, user);
+    // Accounts from before public profiles get their address on next start.
+    const current = await assignUsername(db, await alignFriendCode(db, user));
     return {
       data: {
         user: publicUser(current),
@@ -519,6 +530,13 @@ export async function accountRoute(request, env, url) {
             "discoverable",
             "shareHistory",
             "emailAlerts",
+            "username",
+            "bio",
+            "theme",
+            "banner",
+            "frame",
+            "publicProfile",
+            "publicHistory",
           ].includes(key),
       )
     )
@@ -547,11 +565,23 @@ export async function accountRoute(request, env, url) {
       "discoverable",
       "shareHistory",
       "emailAlerts",
+      "publicProfile",
+      "publicHistory",
     ])
       if (key in patch && typeof patch[key] !== "boolean")
         throw new AccountError(400, "Dados do perfil inválidos.");
     if ("avatar" in patch && !validAvatar(patch.avatar))
       throw new AccountError(400, "Escolha um dos ícones do OpenRetro.");
+    const username =
+      "username" in patch ? chosenUsername(patch.username) : null;
+    // An empty bio is stored as NULL, so it needs its own flag.
+    const bio = "bio" in patch ? chosenBio(patch.bio) : null;
+    const look = Object.fromEntries(
+      ["theme", "banner", "frame"].map((kind) => [
+        kind,
+        kind in patch ? chosenCosmetic(kind, patch[kind]) : null,
+      ]),
+    );
     // The code follows the name: renaming changes the part before the #.
     // Friendships are kept by account id, so existing friends stay.
     const friendCode =
@@ -564,13 +594,17 @@ export async function accountRoute(request, env, url) {
           )
         : null;
     // Patch each field atomically so a concurrent name edit cannot undo privacy.
-    const updated = await db
+    let updated = await db
       .prepare(
         `UPDATE users SET display_name = COALESCE(?, display_name),
       show_playing = COALESCE(?, show_playing), appear_offline = COALESCE(?, appear_offline), friend_code = COALESCE(?, friend_code),
       avatar = COALESCE(?, avatar), discoverable = COALESCE(?, discoverable), share_history = COALESCE(?, share_history),
-      email_alerts = COALESCE(?, email_alerts)
-      WHERE id = ? AND NOT EXISTS (SELECT 1 FROM users other WHERE other.friend_code = ? AND other.id <> ?) RETURNING *`,
+      email_alerts = COALESCE(?, email_alerts), username = COALESCE(?, username),
+      bio = CASE WHEN ? THEN ? ELSE bio END, profile_theme = COALESCE(?, profile_theme),
+      profile_banner = COALESCE(?, profile_banner), profile_frame = COALESCE(?, profile_frame),
+      public_profile = COALESCE(?, public_profile), public_history = COALESCE(?, public_history)
+      WHERE id = ? AND NOT EXISTS (SELECT 1 FROM users other WHERE other.friend_code = ? AND other.id <> ?)
+      AND NOT EXISTS (SELECT 1 FROM users other WHERE other.username = ? AND other.id <> ?) RETURNING *`,
       )
       .bind(
         name,
@@ -581,8 +615,18 @@ export async function accountRoute(request, env, url) {
         "discoverable" in patch ? Number(patch.discoverable) : null,
         "shareHistory" in patch ? Number(patch.shareHistory) : null,
         "emailAlerts" in patch ? Number(patch.emailAlerts) : null,
+        username,
+        Number("bio" in patch),
+        bio,
+        look.theme,
+        look.banner,
+        look.frame,
+        "publicProfile" in patch ? Number(patch.publicProfile) : null,
+        "publicHistory" in patch ? Number(patch.publicHistory) : null,
         user.id,
         friendCode,
+        user.id,
+        username,
         user.id,
       )
       .first();
@@ -594,11 +638,24 @@ export async function accountRoute(request, env, url) {
           .first())
       )
         throw invalidSession();
+      if (
+        username &&
+        (await db
+          .prepare("SELECT 1 FROM users WHERE username=? AND id<>?")
+          .bind(username, user.id)
+          .first())
+      )
+        throw new AccountError(
+          409,
+          "Esse nome de usuário já está em uso. Escolha outro.",
+        );
       throw new AccountError(
         409,
         "Esse código de amigo já está em uso. Escolha outros 4 caracteres.",
       );
     }
+    // The first name a player picks also gives them a profile address.
+    updated = await assignUsername(db, updated);
     const contacts =
       updated.friend_code !== user.friend_code ||
       updated.display_name !== user.display_name ||

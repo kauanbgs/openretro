@@ -4,6 +4,7 @@ import {
   Check,
   Clock3,
   Copy,
+  ExternalLink,
   Gamepad2,
   LockKeyhole,
   RefreshCw,
@@ -24,6 +25,12 @@ import {
 import { accountApi, accountFailure } from "../../services/account";
 import { AccountAvatar } from "./accountAvatars";
 import { AccountSettings } from "../account/AccountSettings";
+import {
+  ProfileCustomization,
+  draftFrom,
+  type ProfileDraft,
+} from "../account/ProfileCustomization";
+import { safeLook } from "../../../shared/profileCosmetics";
 import { PartyDialog } from "../party/PartyDialog";
 import { t } from "../../i18n";
 import "./UserProfile.css";
@@ -48,6 +55,8 @@ export function UserProfile({
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
+  /** The look being edited, shown on the profile before it is saved. */
+  const [draft, setDraft] = useState<ProfileDraft | null>(null);
   const [party, setParty] = useState(false);
   const [confirm, setConfirm] = useState<"remove" | "block" | null>(null);
   const [reload, setReload] = useState(0);
@@ -178,6 +187,15 @@ export function UserProfile({
         })
       : t("{minutes} min", { minutes });
   };
+  const me = self ? social.session.user : null;
+  const shown = draft ?? me ?? profile;
+  const look = safeLook(shown);
+  const bio = (draft ? draft.bio.trim() : shown?.bio) || null;
+  const publicName = me
+    ? me.publicProfile !== false
+      ? me.username
+      : null
+    : profile?.username;
   return (
     <section
       className="user-profile"
@@ -211,8 +229,16 @@ export function UserProfile({
       {loading && <p role="status">{t("Carregando perfil…")}</p>}
       {profile && (
         <>
-          <header className="profile-hero">
-            {featured?.cover && (
+          <header className={`profile-hero pf-themed pf-theme-${look.theme}`}>
+            {look.banner !== "cover" ? (
+              <span
+                className={`pf-banner pf-banner-${look.banner}`}
+                aria-hidden="true"
+              />
+            ) : (
+              <span className="pf-banner" aria-hidden="true" />
+            )}
+            {look.banner === "cover" && featured?.cover && (
               <img
                 className="profile-backdrop"
                 src={featured.cover}
@@ -225,10 +251,12 @@ export function UserProfile({
               />
             )}
             <div className="profile-identity">
-              <AccountAvatar
-                avatar={self ? social.session.user?.avatar : profile.avatar}
-                size={96}
-              />
+              <span className={`pf-frame pf-frame-${look.frame}`}>
+                <AccountAvatar
+                  avatar={self ? social.session.user?.avatar : profile.avatar}
+                  size={96}
+                />
+              </span>
               <div>
                 <h2>
                   {self ? (social.session.user?.displayName ?? name) : name}
@@ -251,6 +279,18 @@ export function UserProfile({
                     date: date(profile.createdAt),
                   })}
                 </p>
+                {bio && <p className="profile-bio">{bio}</p>}
+                {publicName && (
+                  <button
+                    className="profile-public-link"
+                    onClick={() =>
+                      void run(() => accountApi.openProfile(publicName))
+                    }
+                  >
+                    <ExternalLink size={13} />
+                    openretro.com.br/profile/{publicName}
+                  </button>
+                )}
               </div>
             </div>
             <div className="profile-actions">
@@ -282,7 +322,11 @@ export function UserProfile({
                   </button>
                   <button
                     className="button secondary"
-                    onClick={() => setEditing((value) => !value)}
+                    onClick={() => {
+                      const open = !editing;
+                      setEditing(open);
+                      setDraft(open && me ? draftFrom(me) : null);
+                    }}
                     aria-expanded={editing}
                   >
                     <Settings size={16} />
@@ -390,6 +434,18 @@ export function UserProfile({
           </header>
           {editing && self && (
             <div className="profile-settings">
+              {me && draft && (
+                <ProfileCustomization
+                  user={me}
+                  draft={draft}
+                  onDraft={setDraft}
+                  onClose={() => {
+                    setDraft(null);
+                    setEditing(false);
+                  }}
+                  notify={notify}
+                />
+              )}
               <AccountSettings notify={notify} />
             </div>
           )}

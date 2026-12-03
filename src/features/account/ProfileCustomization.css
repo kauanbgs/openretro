@@ -1,0 +1,141 @@
+.profile-customization {
+  display: grid;
+  gap: 18px;
+  padding: 22px 26px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+}
+.profile-customization > header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.profile-customization h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.pc-field {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pc-field > span:first-child,
+.pc-field > legend {
+  padding: 0;
+  margin-bottom: 7px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.pc-field small {
+  color: var(--quiet);
+  font-size: 11px;
+}
+.pc-field small.is-error {
+  color: #ff6b6b;
+}
+.pc-address {
+  display: flex;
+  align-items: center;
+  max-width: 520px;
+  border: 1px solid var(--border);
+  border-radius: calc(8px * var(--rs, 1));
+  background: var(--bg);
+  overflow: hidden;
+}
+.pc-address > span {
+  padding: 0 0 0 12px;
+  color: var(--quiet);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.pc-address input {
+  flex: 1;
+  min-width: 80px;
+  padding: 10px 12px 10px 1px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+.pc-address:focus-within {
+  border-color: var(--accent);
+}
+.profile-customization textarea {
+  max-width: 520px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: calc(8px * var(--rs, 1));
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  resize: vertical;
+}
+.pc-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.pf-swatch.is-frame {
+  display: grid;
+  place-items: center;
+  background: var(--pf-surface);
+}
+.pc-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* The in-app profile wears the player's look. */
+.user-profile .profile-hero.pf-themed {
+  background: var(--pf-bg);
+  color: var(--pf-text);
+}
+.user-profile .profile-hero.pf-themed::after {
+  background: linear-gradient(
+    180deg,
+    transparent 25%,
+    color-mix(in srgb, var(--pf-bg) 75%, transparent) 75%,
+    var(--pf-bg)
+  );
+}
+.user-profile .pf-themed .profile-code,
+.user-profile .pf-themed .profile-member {
+  color: var(--pf-muted);
+}
+.user-profile .pf-themed .profile-identity > .pf-frame > .account-avatar {
+  box-shadow: 0 14px 30px -10px #000a;
+}
+.profile-bio {
+  max-width: 60ch;
+  margin: 12px 0 0;
+  color: var(--pf-text, var(--text));
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.profile-public-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pf-accent, var(--accent));
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.profile-public-link:hover {
+  text-decoration: underline;
+}

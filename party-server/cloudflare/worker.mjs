@@ -174,6 +174,7 @@ export default {
       if (
         url.pathname === "/social" ||
         url.pathname.startsWith("/api/friends") ||
+        url.pathname.startsWith("/api/profile/") ||
         url.pathname.startsWith("/api/admin/") ||
         url.pathname.startsWith("/api/playtest/") ||
         url.pathname.startsWith("/api/auth/") ||

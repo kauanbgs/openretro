@@ -1,0 +1,384 @@
+/* Profile looks (shared/profileCosmetics.ts), in the app and on the website.
+ *
+ * .pf-theme-<id>  sets the page colours as --pf-* variables.
+ * .pf-banner      the art behind the name; .pf-banner-<id> picks it.
+ * .pf-frame       wraps the avatar; .pf-frame-<id> draws the ring. */
+
+.pf-theme-classic {
+  --pf-bg: #0e1024;
+  --pf-surface: #171a36;
+  --pf-border: #2a2e52;
+  --pf-text: #eef0ff;
+  --pf-muted: #a3a8c9;
+  --pf-accent: #7c5cff;
+  --pf-accent-2: #3d7bff;
+}
+.pf-theme-midnight {
+  --pf-bg: #05070d;
+  --pf-surface: #0d111c;
+  --pf-border: #1c2333;
+  --pf-text: #e7ecf7;
+  --pf-muted: #8a94ab;
+  --pf-accent: #4f8cff;
+  --pf-accent-2: #22d3ee;
+}
+.pf-theme-crimson {
+  --pf-bg: #14070b;
+  --pf-surface: #221017;
+  --pf-border: #3d1a25;
+  --pf-text: #ffeef1;
+  --pf-muted: #c99aa5;
+  --pf-accent: #ff3d5e;
+  --pf-accent-2: #ff9a3d;
+}
+.pf-theme-forest {
+  --pf-bg: #08140e;
+  --pf-surface: #102218;
+  --pf-border: #1d3a29;
+  --pf-text: #eafff2;
+  --pf-muted: #9cc5ab;
+  --pf-accent: #3ddc84;
+  --pf-accent-2: #b4f04a;
+}
+.pf-theme-ocean {
+  --pf-bg: #05141c;
+  --pf-surface: #0b2230;
+  --pf-border: #173a4d;
+  --pf-text: #e8f9ff;
+  --pf-muted: #93bccc;
+  --pf-accent: #2ec5e6;
+  --pf-accent-2: #5ee7df;
+}
+.pf-theme-sunset {
+  --pf-bg: #1a0c14;
+  --pf-surface: #2a1520;
+  --pf-border: #482435;
+  --pf-text: #fff1e8;
+  --pf-muted: #d6a99a;
+  --pf-accent: #ff9a3d;
+  --pf-accent-2: #ff5c8a;
+}
+.pf-theme-synthwave {
+  --pf-bg: #12071f;
+  --pf-surface: #1e0d33;
+  --pf-border: #3b1a5e;
+  --pf-text: #fbeaff;
+  --pf-muted: #c4a0d9;
+  --pf-accent: #ff4fd8;
+  --pf-accent-2: #00f0ff;
+}
+.pf-theme-handheld {
+  --pf-bg: #0f380f;
+  --pf-surface: #1d4a1d;
+  --pf-border: #306230;
+  --pf-text: #e0f8d0;
+  --pf-muted: #a8c890;
+  --pf-accent: #9bbc0f;
+  --pf-accent-2: #8bac0f;
+}
+.pf-theme-paper {
+  --pf-bg: #f4efe4;
+  --pf-surface: #fffaf0;
+  --pf-border: #ddd3bf;
+  --pf-text: #2b2118;
+  --pf-muted: #7a6a58;
+  --pf-accent: #c2410c;
+  --pf-accent-2: #a16207;
+}
+
+/* Banners. "cover" shows the most played game's art when there is one
+ * (an <img class="pf-banner-art">); without it, the theme's colours. */
+.pf-banner {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 20% 0%,
+      color-mix(in srgb, var(--pf-accent) 45%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      circle at 90% 30%,
+      color-mix(in srgb, var(--pf-accent-2) 35%, transparent),
+      transparent 55%
+    ),
+    var(--pf-surface);
+}
+.pf-banner-art {
+  position: absolute;
+  inset: -40px;
+  width: calc(100% + 80px);
+  height: calc(100% + 80px);
+  object-fit: cover;
+  filter: blur(18px) saturate(1.2);
+  opacity: 0.55;
+}
+.pf-banner-dusk {
+  background: linear-gradient(
+    180deg,
+    #2b1055 0%,
+    #6a3093 40%,
+    #ff7e5f 85%,
+    #feb47b 100%
+  );
+}
+.pf-banner-grid {
+  background:
+    linear-gradient(transparent 55%, #ff4fd822 55%),
+    repeating-linear-gradient(90deg, transparent 0 46px, #ff4fd866 46px 48px),
+    repeating-linear-gradient(0deg, transparent 0 22px, #00f0ff55 22px 24px),
+    linear-gradient(180deg, #0b0221 0%, #2a0845 55%, #ff4fd8 56%, #1a0b3d 60%);
+  background-blend-mode: normal, screen, screen, normal;
+}
+.pf-banner-stars {
+  background:
+    radial-gradient(1.5px 1.5px at 12% 22%, #fff, transparent),
+    radial-gradient(1px 1px at 33% 64%, #fff, transparent),
+    radial-gradient(2px 2px at 58% 18%, #dfe7ff, transparent),
+    radial-gradient(1px 1px at 72% 72%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 88% 34%, #fff, transparent),
+    radial-gradient(1px 1px at 46% 40%, #c9d6ff, transparent),
+    radial-gradient(1px 1px at 5% 80%, #fff, transparent),
+    radial-gradient(2px 2px at 94% 86%, #fff, transparent),
+    radial-gradient(ellipse at 70% 120%, #3a2a7a, transparent 60%), #060818;
+  background-size:
+    220px 140px,
+    260px 160px,
+    300px 200px,
+    180px 120px,
+    240px 170px,
+    200px 150px,
+    280px 190px,
+    320px 210px,
+    100% 100%,
+    100% 100%;
+}
+.pf-banner-aurora {
+  background:
+    radial-gradient(ellipse 60% 80% at 20% 10%, #3ddc8499, transparent 70%),
+    radial-gradient(ellipse 50% 70% at 60% 0%, #7f5cffaa, transparent 70%),
+    radial-gradient(ellipse 50% 60% at 95% 20%, #2ec5e688, transparent 70%),
+    linear-gradient(180deg, #061a1f, #0b0f2a);
+}
+.pf-banner-pixels {
+  background: conic-gradient(
+      from 90deg at 50% 50%,
+      #ffd84d 25%,
+      #3d7bff 0 50%,
+      #ff5c8a 0 75%,
+      #43d19e 0
+    )
+    0 0 / 32px 32px;
+  image-rendering: pixelated;
+}
+.pf-banner-pixels::after,
+.pf-banner-circuit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #0006, #000a);
+}
+.pf-banner-lava {
+  background:
+    radial-gradient(circle at 15% 110%, #ffb300, transparent 35%),
+    radial-gradient(circle at 55% 120%, #ff6a00, transparent 45%),
+    radial-gradient(circle at 90% 100%, #ff3d00, transparent 35%),
+    linear-gradient(180deg, #1a0505, #3b0a0a 60%, #7a1500);
+}
+.pf-banner-circuit {
+  background:
+    linear-gradient(90deg, #29e59b33 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(0deg, #29e59b33 1px, transparent 1px) 0 0 / 28px 28px,
+    radial-gradient(circle, #29e59b 2px, transparent 3px) 14px 14px / 56px 56px,
+    linear-gradient(135deg, #04140f, #0a2a1f);
+}
+.pf-banner-waves {
+  background:
+    radial-gradient(ellipse 60% 40% at 50% 110%, #5ee7df66, transparent 70%),
+    repeating-radial-gradient(
+      ellipse at 50% 140%,
+      transparent 0 18px,
+      #5ee7df22 18px 20px
+    ),
+    linear-gradient(180deg, #071a33, #0a2a4a);
+}
+
+/* Avatar frames: a ring drawn around whatever avatar sits inside. */
+.pf-frame {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+}
+.pf-frame::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  z-index: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.pf-frame > * {
+  position: relative;
+  z-index: 1;
+}
+.pf-frame-none::before {
+  inset: -4px;
+  background: color-mix(in srgb, var(--pf-accent, #7c5cff) 70%, transparent);
+}
+.pf-frame-gold::before {
+  background: conic-gradient(
+    #fff3b0,
+    #f6d365,
+    #b7791f,
+    #f6d365,
+    #fff3b0,
+    #b7791f,
+    #fff3b0
+  );
+  box-shadow: 0 0 14px #f6d36588;
+}
+.pf-frame-neon::before {
+  background: conic-gradient(#00f0ff, #ff00e5, #00f0ff);
+  box-shadow:
+    0 0 18px #00f0ffaa,
+    0 0 32px #ff00e566;
+  animation: pf-spin 6s linear infinite;
+}
+.pf-frame-pixel::before {
+  inset: -8px;
+  border-radius: 0;
+  background: conic-gradient(#fff 25%, #1f1f1f 0 50%, #fff 0 75%, #1f1f1f 0) 0
+    0 / 8px 8px;
+  clip-path: polygon(
+    8% 0,
+    92% 0,
+    100% 8%,
+    100% 92%,
+    92% 100%,
+    8% 100%,
+    0 92%,
+    0 8%
+  );
+}
+.pf-frame-pixel > * {
+  border-radius: 0 !important;
+}
+.pf-frame-rainbow::before {
+  background: conic-gradient(
+    #ff4f4f,
+    #ffb84f,
+    #ffe94f,
+    #4fdc6b,
+    #4f8cff,
+    #a45cff,
+    #ff4f4f
+  );
+  animation: pf-spin 8s linear infinite;
+}
+.pf-frame-flame::before {
+  inset: -9px;
+  background: conic-gradient(
+    from 180deg,
+    #ff3d00,
+    #ffd23f,
+    #ff6a00,
+    #ff3d00,
+    #ffd23f,
+    #ff3d00
+  );
+  box-shadow:
+    0 -6px 22px #ff6a00aa,
+    0 0 12px #ffd23f88;
+  animation: pf-flicker 1.4s ease-in-out infinite alternate;
+}
+.pf-frame-ice::before {
+  background: conic-gradient(#e0f7ff, #5ab9ea, #ffffff, #8fd3fe, #e0f7ff);
+  box-shadow:
+    0 0 16px #8fd3feaa,
+    inset 0 0 6px #fff;
+}
+.pf-frame-cartridge::before {
+  inset: -9px;
+  border-radius: 22%;
+  background:
+    repeating-linear-gradient(90deg, #3e4352 0 4px, #8d93a5 4px 6px) top / 100%
+      10px no-repeat,
+    linear-gradient(180deg, #a3a9ba, #4a5061);
+  box-shadow: 0 6px 14px #0008;
+}
+.pf-frame-cartridge > * {
+  border-radius: 18% !important;
+}
+@keyframes pf-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes pf-flicker {
+  from {
+    filter: brightness(0.9);
+    transform: scale(0.98);
+  }
+  to {
+    filter: brightness(1.2);
+    transform: scale(1.03);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-frame::before {
+    animation: none !important;
+  }
+}
+
+/* The pickers in the profile editor. */
+.pf-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pf-option {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 84px;
+  padding: 8px 6px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.pf-option:hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.pf-option[aria-pressed="true"] {
+  border-color: var(--pf-accent, var(--accent, #7c5cff));
+  background: color-mix(
+    in srgb,
+    var(--pf-accent, var(--accent, #7c5cff)) 14%,
+    transparent
+  );
+}
+.pf-option:focus-visible {
+  outline: 2px solid var(--pf-accent, var(--accent, #7c5cff));
+  outline-offset: 2px;
+}
+.pf-swatch {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 64px;
+  height: 40px;
+  border-radius: 7px;
+  isolation: isolate;
+}
+.pf-swatch.is-round {
+  width: 40px;
+  border-radius: 50%;
+}

@@ -51,6 +51,12 @@ export interface PublicPerson {
 export interface UserProfileData extends PublicPerson {
   isSelf: boolean;
   createdAt: number;
+  /** Set only when the profile has a public page. */
+  username?: string | null;
+  bio?: string | null;
+  theme?: string;
+  banner?: string;
+  frame?: string;
   historyVisible: boolean;
   recentGames: {
     title: string;

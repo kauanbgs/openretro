@@ -1,49 +1,34 @@
 import type { CSSProperties } from "react";
-import {
-  Bot,
-  Cat,
-  Crown,
-  Flame,
-  Gamepad2,
-  Gem,
-  Ghost,
-  Heart,
-  Joystick,
-  Rocket,
-  Shield,
-  Skull,
-  Star,
-  Swords,
-  Zap,
-  type LucideIcon,
-} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { AVATAR_ART, avatarArt } from "../../../shared/accountAvatarArt";
 import { t } from "../../i18n";
 import "./accountAvatars.css";
 
 // The 15 preset account icons, by the number the server stores (0 to 14).
 // Each has its own gradient so friends tell each other apart at a glance.
+const LABELS = [
+  "Controle",
+  "Joystick",
+  "Fantasma",
+  "Foguete",
+  "Estrela",
+  "Coração",
+  "Coroa",
+  "Raio",
+  "Chama",
+  "Caveira",
+  "Espadas",
+  "Escudo",
+  "Gato",
+  "Robô",
+  "Diamante",
+];
 export const ACCOUNT_AVATARS: {
   icon: LucideIcon;
   label: string;
   from: string;
   to: string;
-}[] = [
-  { icon: Gamepad2, label: "Controle", from: "#7c5cff", to: "#3d7bff" },
-  { icon: Joystick, label: "Joystick", from: "#ff5c8a", to: "#c2338f" },
-  { icon: Ghost, label: "Fantasma", from: "#5ee7df", to: "#3a8dde" },
-  { icon: Rocket, label: "Foguete", from: "#ff9a3d", to: "#ff4f4f" },
-  { icon: Star, label: "Estrela", from: "#ffd84d", to: "#ff9f1c" },
-  { icon: Heart, label: "Coração", from: "#ff6b9a", to: "#e0245e" },
-  { icon: Crown, label: "Coroa", from: "#f6c453", to: "#b7791f" },
-  { icon: Zap, label: "Raio", from: "#b4f04a", to: "#2fb36b" },
-  { icon: Flame, label: "Chama", from: "#ff7a3d", to: "#d1311f" },
-  { icon: Skull, label: "Caveira", from: "#8d93a5", to: "#3e4352" },
-  { icon: Swords, label: "Espadas", from: "#6aa6ff", to: "#4552d6" },
-  { icon: Shield, label: "Escudo", from: "#43d19e", to: "#16806a" },
-  { icon: Cat, label: "Gato", from: "#ffb36b", to: "#d9744a" },
-  { icon: Bot, label: "Robô", from: "#9aa8ff", to: "#5a46c7" },
-  { icon: Gem, label: "Diamante", from: "#7df3ff", to: "#a45cff" },
-];
+}[] = AVATAR_ART.map((art, index) => ({ ...art, label: LABELS[index] }));
 
 export type PresenceStatus = "online" | "idle" | "offline" | "playing";
 
@@ -57,10 +42,7 @@ export function AccountAvatar({
   /** A dot in the corner; none for an account without presence. */
   status?: PresenceStatus;
 }) {
-  const preset =
-    ACCOUNT_AVATARS[
-      Number.isInteger(avatar) && avatar! >= 0 && avatar! < 15 ? avatar! : 0
-    ];
+  const preset = avatarArt(avatar);
   const Icon = preset.icon;
   return (
     <span

@@ -50,6 +50,8 @@ pub struct Profile {
     person: Person,
     is_self: bool,
     created_at: i64,
+    #[serde(flatten)]
+    look: ProfileLook,
     history_visible: bool,
     recent_games: Vec<RecentGame>,
     presence: super::social::PresenceView,
@@ -60,6 +62,7 @@ impl Profile {
         let now = chrono::Utc::now().timestamp_millis();
         let mut games = std::collections::HashSet::new();
         if !profile.person.valid()
+            || !profile.look.valid()
             || profile.created_at < 0
             || profile.created_at > now + 60000
             || !profile.presence.valid()

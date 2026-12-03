@@ -394,6 +394,12 @@ const commands: Record<string, (args: Args) => Promise<unknown> | unknown> = {
     window.open(new URL("/privacidade", ORIGIN).href, "_blank", "noopener");
   },
 
+  account_open_profile: ({ username }) => {
+    if (typeof username !== "string" || !/^[a-z0-9_]{3,20}$/.test(username))
+      throw invalid();
+    window.open(`/profile/${username}`, "_blank", "noopener");
+  },
+
   social_start: () => startSocial(),
   social_stop: () => stopSocial(),
   social_idle: ({ idle: value }) => {

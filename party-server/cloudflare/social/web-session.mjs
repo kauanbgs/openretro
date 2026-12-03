@@ -16,8 +16,14 @@ const WEB_ORIGINS = [
   "https://openretro.com.br",
   "https://www.openretro.com.br",
 ];
-/** The web build's dev server (npm run dev:play), for a local server only. */
-const DEV_WEB_ORIGINS = ["http://127.0.0.1:1422", "http://localhost:1422"];
+/** The web build's dev server (npm run dev:play) and the site's (npm run
+ * dev:web, for public profiles), for a local server only. */
+const DEV_WEB_ORIGINS = [
+  "http://127.0.0.1:1422",
+  "http://localhost:1422",
+  "http://127.0.0.1:1421",
+  "http://localhost:1421",
+];
 const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]"];
 
 /** The web build's origin, when the request comes from it. */

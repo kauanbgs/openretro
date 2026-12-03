@@ -81,7 +81,62 @@ pub struct User {
     /// Servers before email alerts send none; they never sent any either.
     #[serde(default = "default_discoverable")]
     email_alerts: bool,
+    /// The public profile and its look; servers before profiles send none.
+    #[serde(flatten)]
+    look: ProfileLook,
+    #[serde(default = "default_discoverable")]
+    public_profile: bool,
+    #[serde(default)]
+    public_history: bool,
     created_at: i64,
+}
+/// What a profile looks like (shared/profileCosmetics.ts). Ids are checked
+/// for shape only, so new looks on the server need no app update.
+#[derive(Clone, Default, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProfileLook {
+    #[serde(default)]
+    username: Option<String>,
+    #[serde(default)]
+    bio: Option<String>,
+    #[serde(default = "default_theme")]
+    theme: String,
+    #[serde(default = "default_banner")]
+    banner: String,
+    #[serde(default = "default_frame")]
+    frame: String,
+}
+fn default_theme() -> String {
+    "classic".into()
+}
+fn default_banner() -> String {
+    "cover".into()
+}
+fn default_frame() -> String {
+    "none".into()
+}
+pub const BIO_LIMIT: usize = 200;
+fn valid_username(name: &str) -> bool {
+    (3..=20).contains(&name.len())
+        && name
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
+}
+fn valid_look_id(id: &str) -> bool {
+    (1..=24).contains(&id.len()) && id.bytes().all(|b| b.is_ascii_lowercase() || b == b'-')
+}
+fn valid_bio(bio: &str) -> bool {
+    bio.chars().count() <= BIO_LIMIT && !bio.chars().any(|c| c.is_control() && c != '
+')
+}
+impl ProfileLook {
+    fn valid(&self) -> bool {
+        self.username.as_deref().is_none_or(valid_username)
+            && self.bio.as_deref().is_none_or(valid_bio)
+            && valid_look_id(&self.theme)
+            && valid_look_id(&self.banner)
+            && valid_look_id(&self.frame)
+    }
 }
 /// The preset icons the app draws, numbered from 0.
 pub const AVATARS: u8 = 15;
@@ -119,6 +174,7 @@ impl SessionView {
             || user.email.len() > 254
             || user.friend_code.len() > 64
             || user.avatar >= AVATARS
+            || !user.look.valid()
             || user
                 .display_name
                 .as_ref()
@@ -159,6 +215,20 @@ pub struct ProfilePatch {
     share_history: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     email_alerts: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    username: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    bio: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    theme: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    banner: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    frame: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    public_profile: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    public_history: Option<bool>,
 }
 impl ProfilePatch {
     fn validate(&mut self) -> AccountResult<()> {
@@ -190,6 +260,36 @@ impl ProfilePatch {
                 "Escolha um dos ícones do OpenRetro.",
             ));
         }
+        if let Some(name) = self.username.as_mut() {
+            *name = name.trim().to_ascii_lowercase();
+            if !valid_username(name) {
+                return Err(AccountError::new(
+                    "invalid",
+                    "Use de 3 a 20 letras, números ou _ no nome de usuário.",
+                ));
+            }
+        }
+        if let Some(bio) = self.bio.as_mut() {
+            *bio = bio.replace("
+
+", "
+").trim().into();
+            if !valid_bio(bio) {
+                return Err(AccountError::new(
+                    "invalid",
+                    "Use até 200 caracteres na descrição, sem caracteres de controle.",
+                ));
+            }
+        }
+        if [&self.theme, &self.banner, &self.frame]
+            .iter()
+            .any(|id| id.as_deref().is_some_and(|id| !valid_look_id(id)))
+        {
+            return Err(AccountError::new(
+                "invalid",
+                "Escolha uma das opções do OpenRetro.",
+            ));
+        }
         if self.display_name.is_none()
             && self.friend_tag.is_none()
             && self.show_playing.is_none()
@@ -198,6 +298,13 @@ impl ProfilePatch {
             && self.discoverable.is_none()
             && self.share_history.is_none()
             && self.email_alerts.is_none()
+            && self.username.is_none()
+            && self.bio.is_none()
+            && self.theme.is_none()
+            && self.banner.is_none()
+            && self.frame.is_none()
+            && self.public_profile.is_none()
+            && self.public_history.is_none()
         {
             return Err(AccountError::new("invalid", "Dados do perfil inválidos."));
         }
@@ -608,6 +715,14 @@ pub fn account_privacy() -> AccountResult<String> {
 pub fn account_open_privacy() -> AccountResult<()> {
     let url = account_privacy()?;
     open_external(&url)
+}
+/// Opens a public profile (openretro.com.br/profile/<username>) in the browser.
+#[tauri::command]
+pub fn account_open_profile(username: String) -> AccountResult<()> {
+    if !valid_username(&username) {
+        return Err(AccountError::invalid());
+    }
+    open_external(&format!("https://www.openretro.com.br/profile/{username}"))
 }
 fn open_external(url: &str) -> AccountResult<()> {
     #[cfg(windows)]
