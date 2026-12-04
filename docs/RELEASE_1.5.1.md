@@ -1,0 +1,1 @@
+Corrige os consoles clássicos no Windows: na 1.5.0, abrir um jogo mostrava "Failed loading SDL3 library" porque faltava um arquivo do runtime. Ao atualizar, o OpenRetro instala o runtime corrigido sozinho, sem mexer nos seus saves.

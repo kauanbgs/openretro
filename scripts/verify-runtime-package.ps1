@@ -29,6 +29,11 @@ function Test-Manifest($manifest) {
   }
 }
 $requiredFiles = @('runtime-manifest.json', 'retroarch.exe', 'SDL2.dll', 'retroarch.cfg', 'SOURCE.md', 'DEPENDENCIES.txt', 'licenses/RetroArch-GPL-3.0.txt')
+# sdl2-compat's SDL2.dll is only a bridge: it loads SDL3.dll when a game starts.
+$dependencies = Join-Path $RuntimeDirectory 'DEPENDENCIES.txt'
+if ((Test-Path -LiteralPath $dependencies) -and (Select-String -LiteralPath $dependencies -Pattern 'sdl2-compat' -Quiet)) {
+  $requiredFiles += 'SDL3.dll'
+}
 foreach ($file in $requiredFiles) {
   if (-not (Test-Path -LiteralPath (Join-Path $RuntimeDirectory $file) -PathType Leaf)) {
     throw "Runtime package is missing $file."

@@ -176,6 +176,24 @@ for license in /mingw64/share/licenses/SDL2/LICENSE.txt /mingw64/share/licenses/
   fi
 done
 
+# MSYS2 now ships SDL2 as sdl2-compat, a thin SDL2.dll that loads SDL3.dll at
+# run time. ntldd cannot see that load, so without this copy every console
+# fails with "Failed loading SDL3 library".
+if [[ "$(pacman -Qqo /mingw64/bin/SDL2.dll 2>/dev/null || true)" == *sdl2-compat ]]; then
+  if [[ ! -f /mingw64/bin/SDL3.dll ]]; then
+    echo "SDL2.dll is sdl2-compat but /mingw64/bin/SDL3.dll is missing." >&2
+    exit 1
+  fi
+  cp -f /mingw64/bin/SDL3.dll "$OUTPUT_ROOT/SDL3.dll"
+  sdl3_package="$(pacman -Qqo /mingw64/bin/SDL3.dll)"
+  printf '%s — %s\n' SDL3.dll "$(pacman -Q "$sdl3_package")" >> "$OUTPUT_ROOT/DEPENDENCIES.txt"
+  sdl3_licenses="/mingw64/share/licenses/${sdl3_package#mingw-w64-x86_64-}"
+  if [[ -d "$sdl3_licenses" ]]; then
+    mkdir -p "$OUTPUT_ROOT/licenses/runtime-dependencies/${sdl3_package#mingw-w64-x86_64-}"
+    cp -R "$sdl3_licenses/." "$OUTPUT_ROOT/licenses/runtime-dependencies/${sdl3_package#mingw-w64-x86_64-}/"
+  fi
+fi
+
 binary_sha="$(sha256sum "$OUTPUT_ROOT/retroarch.exe" | awk '{print $1}')"
 cat > "$OUTPUT_ROOT/runtime-manifest.json" <<EOF
 {
